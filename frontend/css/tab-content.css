@@ -1,0 +1,773 @@
+/* 預測結果section設定*/
+.result{
+  margin: 0 15px 15px 15px;
+}
+/* 頁籤容器 */
+.tab-header {
+  position: relative;
+  z-index: 6;
+  display: flex;
+  gap: 5px;
+  margin-bottom: -1px; /* 讓按鈕與內容框結合 */
+}
+.tab-btn {
+  position: relative;
+  padding: 10px 20px;
+  border: 1px solid #ccc;
+  border-bottom: none;
+  background: #f0f0f0;
+  cursor: pointer;
+  border-radius: 8px 8px 0 0; /* 圓角只在上方 */
+  font-size: 16px;
+  color: #666;
+  transition: all 0.3s ease;
+}
+.tab-btn:hover{
+  transform: scale(1.05);
+}
+/* 啟動中的標籤 */
+.tab-btn.active{
+  background: rgb(255, 255, 255); 
+  color: #1b263b;
+  font-weight: bold;
+  padding-top: 10px; /* 稍微高一點，營造突起感 */
+  margin-top: -5px;
+}
+.tab-btn.active::after {
+  content: "";
+  position: absolute;
+  right: 18px;
+  bottom: 4px;
+  left: 18px;
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #f59e0b, #fb7185);
+}
+/* 內容框主體 */
+.tab-container {
+  border: 1px solid #ccc;
+  background: rgb(255, 255, 255);
+  border-radius: 0 8px 8px 8px;
+  overflow: clip;
+  min-height: 280px;
+  z-index: 0;
+}
+.tab-content {
+  display: none;
+  padding: 15px;
+  animation: fadeIn 0.4s ease;
+}
+.tab-content.active {
+  display: block;
+}
+
+/* 預測服務狀態與錯誤備援 */
+.prediction-status {
+  --status-bg: #eef6ff;
+  --status-border: #93c5fd;
+  --status-text: #1e3a5f;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 15px;
+  margin-bottom: 12px;
+  border: 1px solid var(--status-border);
+  border-radius: 10px;
+  background: var(--status-bg);
+  color: var(--status-text);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+}
+.prediction-status[hidden] {
+  display: none;
+}
+.prediction-status[data-state="loading"] {
+  --status-bg: #fffbeb;
+  --status-border: #fcd34d;
+  --status-text: #78350f;
+}
+.prediction-status[data-state="loading"] .prediction-status-icon {
+  animation: statusPulse 1.1s ease-in-out infinite;
+}
+.prediction-status[data-state="error"] {
+  --status-bg: #fff1f2;
+  --status-border: #fda4af;
+  --status-text: #881337;
+}
+.prediction-status[data-state="success"],
+.prediction-status[data-state="fallback"] {
+  --status-bg: #ecfdf5;
+  --status-border: #6ee7b7;
+  --status-text: #065f46;
+}
+.prediction-status-icon {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-weight: 800;
+}
+.prediction-status-copy strong,
+.prediction-status-copy span {
+  display: block;
+}
+.prediction-status-copy strong {
+  margin-bottom: 2px;
+  font-size: 0.92rem;
+}
+.prediction-status-copy span {
+  font-size: 0.82rem;
+}
+.prediction-status-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 7px;
+}
+.prediction-status-actions button {
+  padding: 7px 11px;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.62);
+  color: inherit;
+  cursor: pointer;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.prediction-status-actions button:hover {
+  background: #ffffff;
+}
+
+@keyframes statusPulse {
+  50% { transform: scale(0.88); opacity: 0.58; }
+}
+
+.prediction-intervals-container {
+  margin-top: 12px;
+  display: grid;
+  gap: 8px;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+.interval-block {
+  padding: 11px 16px;
+  border-left: 5px solid;
+  border-radius: 6px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+.interval-block p { margin: 0; font-size: 0.95rem; font-weight: 700; }
+.interval-block.cpi-adjusted { background: #ecfdf5; border-color: #10b981; color: #065f46; }
+.interval-block.raw-model { background: #f8fafc; border-color: #64748b; color: #334155; }
+.interval-block.market-reference { background: #eff6ff; border-color: #3b82f6; color: #1e3a8a; }
+.interval-block.interval-warning { background: #fff7ed; border-color: #f59e0b; color: #92400e; }
+.interval-note { display: block; margin-top: 4px; font-size: 0.75rem; font-weight: 500; opacity: .78; }
+
+@media (max-width: 720px) {
+  .prediction-status { grid-template-columns: auto 1fr; }
+  .prediction-status-actions { grid-column: 1 / -1; justify-content: flex-start; }
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* 預測房子資訊*/
+#location{
+  margin: 2px 0 10px;
+  color: #172033;
+  font-size: clamp(1.25rem, 2.4vw, 1.75rem);
+  line-height: 1.3;
+}
+.house-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: clamp(16px, 2.5vw, 28px);
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: clamp(14px, 2vw, 22px);
+  margin-top: 10px;
+  background: #ffffff;
+  box-shadow: 0 12px 34px rgba(15, 23, 42, 0.08);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+.house-card::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  right: 52px;
+  left: 52px;
+  height: 4px;
+  border-radius: 0 0 999px 999px;
+  background: linear-gradient(90deg, transparent, #f59e0b 28%, #fb7185 72%, transparent);
+  opacity: 0.8;
+}
+.house-card.is-updating {
+  border-color: #f6c453;
+  box-shadow: 0 12px 34px rgba(245, 158, 11, 0.13);
+}
+.house-image-frame {
+  position: relative;
+  width: 100%;
+  height: 380px;
+  align-self: start;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #e5e7eb;
+}
+#houseImage{
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity 0.25s ease, transform 0.45s ease;
+}
+
+@media (min-width: 721px) and (max-width: 980px) {
+  .house-card {
+    grid-template-columns: 240px minmax(0, 1fr);
+  }
+  .house-image-frame {
+    height: 340px;
+  }
+}
+.house-card:not(.is-updating):hover #houseImage {
+  transform: scale(1.018);
+}
+#houseImage.is-loading {
+  opacity: 0.45;
+}
+.house-image-credit {
+  position: absolute;
+  right: 7px;
+  bottom: 7px;
+  padding: 3px 7px;
+  border-radius: 5px;
+  background: rgba(0, 0, 0, 0.68);
+  color: #ffffff;
+  font-size: 0.65rem;
+  text-decoration: none;
+}
+.house-image-credit:hover {
+  text-decoration: underline;
+}
+.house-info {
+  flex: 1; /* 讓中間資訊自動撐開 */
+  min-width: 0;
+  padding-right: 32px;
+}
+/* 讓資訊橫向排列的小標籤 */
+.info-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0;
+}
+.badge {
+  display: flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 15px;
+  font-size: 0.85em;
+  border: 1px solid #e0e0e0;
+}
+/* 預測結果區塊微章外包裝 */
+.result-extras {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  margin-top: 10px;
+}
+
+.result-detail-section {
+  margin-top: 18px;
+}
+
+.result-section-title {
+  margin: 0 0 8px;
+  color: #475569;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.result-summary {
+  font-size: 0.9rem;
+  padding-bottom: 8px;
+  border-bottom: 1px dashed #9ca3ad;
+}
+
+.result-group-box {
+  margin-bottom: 5px;
+  background: var(--card-bg, #ffffff);
+  border-radius: 8px;
+}
+
+.group-title {
+  font-size: 0.95rem;
+  font-weight: bold;
+  color: #475569;
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.badges-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* 三態徽章基礎樣式 */
+.t-badge {
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: all 0.2s ease;
+}
+.t-badge.status-yes {
+  background-color: #e0f2fe; /* 淺藍 */
+  color: #0369a1;
+  border: 1px solid #bae6fd;
+}
+.t-badge.status-fee {
+  background-color: #dcfce7; /* 淺綠 */
+  color: #15803d;
+  border: 1px solid #bbf7d0;
+}
+.t-badge.status-no {
+  background-color: #f1f5f9; /* 淺灰 */
+  color: #94a3b8;
+  text-decoration: line-through; /* 加上刪除線更直覺 */
+  opacity: 0.7;
+}
+/* 讓價格變得很吸睛 */
+.price-section {
+  position: relative;
+  display: flex;
+  min-height: 98px;
+  margin-top: 14px;
+  padding: 15px 18px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  overflow: hidden;
+  border: 1px solid #fed7aa;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #fffaf0 0%, #fff7ed 58%, #ffedd5 100%);
+  box-sizing: border-box;
+}
+.price-section::after {
+  content: "";
+  position: absolute;
+  top: -42px;
+  right: -34px;
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  background: rgba(245, 158, 11, 0.1);
+  pointer-events: none;
+}
+.price-heading {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 5px;
+}
+.price-label {
+  color: #7c2d12;
+  font-size: 0.94rem;
+  font-weight: 800;
+}
+.price-caption {
+  color: #9a6243;
+  font-size: 0.76rem;
+}
+.price-display {
+  position: relative;
+  z-index: 1;
+  min-width: 12ch;
+  text-align: right;
+}
+.price-tag {
+  color: #dc2626;
+  display: flex;
+  justify-content: flex-end;
+  align-items: baseline;
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.price-tag .number {
+  min-width: 5ch;
+  font-size: clamp(2rem, 4.4vw, 3.15rem);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+.price-tag .currency, .price-tag .unit {
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.strategy-demo-card {
+  margin-top: 14px;
+  padding: 16px;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 13px;
+  align-items: center;
+  border: 1px solid #d8e5dd;
+  border-left: 5px solid #315e52;
+  border-radius: 13px;
+  background: linear-gradient(135deg, #f4faf6 0%, #fffaf3 100%);
+}
+.strategy-demo-icon {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  background: #e0eee6;
+  font-size: 1.05rem;
+}
+.strategy-demo-card span { color: #a35b17; font-size: .6rem; font-weight: 900; letter-spacing: .1em; }
+.strategy-demo-card h3 { margin: 3px 0 4px; color: #274d43; font-size: .94rem; }
+.strategy-demo-card p { margin: 0; color: #66766f; font-size: .7rem; line-height: 1.5; }
+.strategy-demo-card > a {
+  padding: 9px 12px;
+  border-radius: 999px;
+  color: #fff;
+  background: #315e52;
+  box-shadow: 0 5px 14px rgba(49,94,82,.18);
+  font-size: .7rem;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.strategy-demo-card > a:hover { background: #254b41; transform: translateY(-1px); }
+.strategy-demo-card > a[aria-disabled="true"] {
+  opacity: .6;
+  cursor: default;
+  transform: none;
+}
+
+@media (max-width: 760px) {
+  .strategy-demo-card { grid-template-columns: auto 1fr; }
+  .strategy-demo-card > a { grid-column: 1 / -1; justify-self: start; }
+}
+
+/* Google 導覽按鈕*/
+.street-nav-card {
+  position: relative;
+  overflow: hidden;
+  max-width: 680px;
+  margin: 18px auto;
+  padding: clamp(28px, 5vw, 48px);
+  text-align: center;
+  background:
+    radial-gradient(circle at 88% 12%, rgba(79, 172, 254, 0.18) 0 72px, transparent 73px),
+    linear-gradient(145deg, #f8fbff, #f0fdfa);
+  border: 1px solid #bae6fd;
+  border-radius: 18px;
+  box-shadow: 0 16px 36px rgba(15, 89, 120, 0.09);
+}
+.street-nav-card::before {
+  content: "";
+  position: absolute;
+  bottom: -46px;
+  left: -36px;
+  width: 120px;
+  height: 120px;
+  border: 18px solid rgba(45, 212, 191, 0.1);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.street-nav-card h3 {
+  position: relative;
+  margin-top: 0;
+  color: #164e63;
+}
+.street-nav-card p {
+  position: relative;
+  color: #475569;
+  line-height: 1.7;
+}
+#google-btn{
+  position: relative;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 999px;
+  font-size: 14px;
+  color: white;
+  background: linear-gradient(135deg, #4facfe, #00ccd6);
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(0, 242, 254, 0.3);
+}
+#google-btn:hover {
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: 0 6px 20px rgba(0, 242, 254, 0.5);
+}
+#google-btn:active {
+  transform: scale(0.9);
+}
+/* life-analysis*/
+.life-analysis-card{
+  display: flex;
+}
+.life-analysis-content{
+  flex-direction: column;
+}
+#life-badges{
+  display: flex;
+  flex-direction: column;
+  text-align:center;
+}
+#lifeanalysis-btn{
+  display: block;         /* 必須設為 block 才能套用 margin auto */
+  margin: 30% auto ;
+  padding: 15px;
+  font-size: 20px;
+  color: white;
+  background: linear-gradient(135deg, #4facfe, #00ccd6);
+  border: none;
+  border-radius: 20px;
+}
+
+.life-map-panel {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  margin: 20px;
+  height: 500px;
+}
+#mini-map {
+  height: 100%;
+  width: 100%;
+  border-radius: 8px;
+  border: 1px solid #ddd;
+  box-sizing: border-box;
+}
+.life-map-panel[data-state="loading"] #mini-map { visibility: hidden; }
+.life-map-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 28px;
+  border: 1px solid #fed7aa;
+  border-radius: 8px;
+  background: linear-gradient(145deg, #ffffff, #fff7ed);
+  color: #334155;
+  text-align: center;
+}
+.life-query-copy { width: min(100%, 360px); }
+#life-query-status { font-size: 1.1rem; font-weight: 700; line-height: 1.6; }
+#life-query-progress {
+  appearance: none;
+  width: 100%;
+  height: 12px;
+  overflow: clip;
+  border: 0;
+  border-radius: 999px;
+  background: #e2e8f0;
+}
+#life-query-progress::-webkit-progress-bar { background: transparent; }
+#life-query-progress::-webkit-progress-value { background: linear-gradient(90deg, #f59e0b, #f97316); border-radius: 999px; }
+#life-query-progress::-moz-progress-bar { background: linear-gradient(90deg, #f59e0b, #f97316); border-radius: 999px; }
+.life-map-panel[data-state="error"] .life-map-loading { border-color: #fecaca; background: #fff7f7; }
+.life-map-panel[data-state="error"] #life-query-status { color: #b91c1c; }
+#lifeanalysis-btn:disabled { cursor: progress; opacity: 0.65; }
+/* 清除 Leaflet divIcon 的預設背景 */
+.custom-div-icon {
+  background: none !important;
+  border: none !important;
+}
+/* 設定 Emoji 的外觀 */
+.map-emoji {
+  font-size: 20px;
+  line-height: 24px;
+  text-align: center;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0));
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+.map-emoji:hover {
+  transform: scale(1.2);
+}
+/* favorites.js 專用樣式 */
+/* 收藏按鈕容器 - 置於最右側 */
+.fav-checkbox-container {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: flex;
+  align-items: flex-start; /* 靠上對齊 */
+  padding-left: 0;
+  z-index: 2;
+}
+/* 隱藏原始 Checkbox */
+.fav-checkbox {
+  display: none;
+}
+/* 心形 Label 樣式 */
+.heart-label {
+  font-size: 39px;
+  margin: 0 20px 0 0;
+  color: #ccc; /* 預設灰色（空心感） */
+  cursor: pointer;
+  transition: all 0.3s ease;
+  user-select: none;
+  display: inline-block;
+}
+/* 滑鼠移上去時的效果 */
+.heart-label:hover {
+  transform: scale(1.2);
+  color: #ffb3b3;
+}
+/* 當 Checkbox 被選中時，心形變紅 */
+.fav-checkbox:checked + .heart-label {
+  color: #e74c3c;
+  animation: heartBeat 0.3s ease-in-out;
+}
+/* 跳動動畫 */
+@keyframes heartBeat {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.3); }
+  100% { transform: scale(1); }
+}
+
+/* 最近的火車站*/
+.Near-Station {
+  font-size: 14px;
+  border-left: 4px solid #ff9800;
+  background: #f3f3f3;
+  padding: 10px 14px;
+  border-radius: 6px;
+}
+#detail {
+  font-size: 16px;
+  background: #f3f3f3;
+  padding: 10px 14px;
+  border-radius: 6px;
+  border-left: 4px solid #2ecc71;        /* 翡翠綠邊條 */
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+#extra:has(.placeholder) {
+  /* 🎨 核心魔法：第一層利用漸層畫出左側 4px 寬的藍紫邊條，第二層則是卡片底色 */
+  position: relative;
+  font-size: 14px;
+  background: 
+    linear-gradient(to bottom, #3498db 50%, #9b59b6 50%) no-repeat left / 4px 100%, 
+    #f3f3f3;
+  padding: 10px 14px;
+  margin: 0;
+  border-radius: 6px;
+}
+#extra:has(.placeholder)::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;                /* 邊條寬度 4px */
+  background: linear-gradient(to bottom, #3498db 50%, #9b59b6 50%);
+  border-top-left-radius: 6px;
+  border-bottom-left-radius: 6px;
+}
+.route-popup {
+  min-width: 150px;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+.route-popup-title {
+  font-size: 14px;
+}
+
+.route-popup-distance {
+  color: var(--color-text);
+  font-size: 12px;
+}
+
+.route-popup-divider {
+  margin: 8px 0;
+  border: 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.route-popup-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+}
+
+@media (max-width: 720px) {
+  .tab-header {
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+  .tab-btn {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+  .house-card,
+  .life-analysis-card {
+    display: flex;
+    flex-direction: column;
+  }
+  .house-image-frame {
+    flex-basis: auto;
+    width: 100%;
+    height: min(58vw, 360px);
+    min-height: 230px;
+  }
+  #houseImage {
+    min-height: 230px;
+  }
+  .price-section {
+    min-height: 118px;
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .price-display {
+    width: 100%;
+  }
+  .price-tag {
+    justify-content: flex-start;
+  }
+  .house-info {
+    padding-right: 0;
+  }
+  .life-map-panel {
+    flex: none;
+    height: 360px;
+    min-height: 320px;
+    margin: 12px 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tab-content,
+  .prediction-status-icon,
+  #houseImage {
+    animation: none !important;
+    transition: none !important;
+  }
+  .tab-btn:hover,
+  .house-card:not(.is-updating):hover #houseImage {
+    transform: none;
+  }
+}

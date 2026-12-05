@@ -1,0 +1,140 @@
+.map-startup-notice {
+  margin: 16px;
+  padding: 16px;
+  border: 1px solid #f59e0b;
+  border-radius: 8px;
+  background: #fff7ed;
+  color: #7c2d12;
+}
+
+/*搜尋框*/
+.search-bar{
+  text-align: center;
+}
+.search-container{
+  display: inline-flex; /* 讓寬度只包內容 */
+  justify-content: center;
+  align-items: center;   /*上下置中 */
+  margin: 0 10px 10px 10px;
+  gap: 8px;
+}
+/* --- 搜尋列組件合併 --- */
+.search-bar input, 
+.search-bar button, 
+.search-bar select,
+.coordinateContainer button {
+  background-color: #ffffff;
+  font-size: 16px;
+  border: 2px solid #7c7c7c;
+  border-radius: 6px;
+  box-sizing: border-box;
+}
+/* 針對特定的element個別設定padding */
+.search-bar input { padding: 10px; margin-right: 5px;}
+.search-bar button { padding: 5px;}
+
+/* 地圖按鈕設定*/
+.modal-common {
+  position: fixed;
+  inset: 5% 10%; /* 現代語法，一次設定 top, right, bottom, left */
+  width: 80%;
+  height:90%;
+  margin: 0;
+  padding: 0;
+  max-width: none;
+  max-height: none;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  flex-direction: column; 
+  overflow: hidden;
+}
+.modal-common[open] {
+  display: flex;
+}
+.map-instance{
+  height: 90%;
+  flex: 1;          /* 這會讓地圖自動填滿上方剩餘空間 */
+}
+#openMapBtn {
+  white-space: nowrap;       /* 文字不換行 */
+  margin-left: 10px;
+}
+.modal-footer button {
+  margin: 1%;
+  padding: 8px 16px;
+  border-radius: 4px;
+  font-weight: bold;
+  color: #ffffff;
+}
+#confirmMapBtn{
+  background-color: #4CAF50;
+}
+#clearMarkerBtn{
+  background-color: #FF9800;
+}
+#closeMapBtn{
+  background-color: #F44336;
+}
+/* 座標展示*/
+.coordinateContainer {
+  display: flex;
+  justify-content: center;    /* 水平置中整個區塊 */
+  align-items: center;
+  margin: 0 20px 20px 20px;
+  font-weight: bold;
+  font: 14px;
+  color: #333;
+  gap: 10px;
+}
+#coordinateDisplay{
+  width: 20%;
+  height: 10%;
+  padding: 0.4%;
+  font-size: 14px;
+  border-radius: 4px;
+  border:2px solid #7c7c7c;
+}
+#coordinateDisplay::placeholder {
+  font-size: inherit;
+}
+.coordinateContainer button{
+  padding:4px;
+  font-size:16px;
+  border-radius:6px;
+  border:2px solid #7c7c7c;
+  box-sizing:border-box;
+}
+.reset-icon{
+  color: #167fbd;        /* 改顏色 */
+  font-weight: bold;
+}
+
+/* 租金分布地圖 */
+.plain-rent-label {
+    background: none;
+    border: none;
+    box-shadow: none;
+    color: #333;
+    font-size: 12px;
+    font-weight: bold;
+    text-shadow: 1px 1px 1px #fff, -1px -1px 1px #fff; /* 文字白邊，確保在深色區域也能看見 */
+    text-align: center;
+    pointer-events: none;
+}
+.plain-rent-label .price-text {
+    color: #d32f2f;
+    display: block;
+    font-size: 11px;
+}
+
+@media (max-width: 640px) {
+  .modal-common {
+    inset: 8px;
+    width: auto;
+    height: calc(100dvh - 16px);
+  }
+  .modal-footer,
+  .sidebar-footer {
+    flex-wrap: wrap;
+  }
+}

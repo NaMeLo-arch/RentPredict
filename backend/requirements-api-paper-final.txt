@@ -1,0 +1,4 @@
+-r requirements-api.txt
+lightgbm>=4.0
+pyngrok>=7.0
+nest-asyncio>=1.6

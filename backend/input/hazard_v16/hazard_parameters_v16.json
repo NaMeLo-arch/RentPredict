@@ -1,0 +1,138 @@
+{
+  "model_version": "v16-final-no-temporal-calibration",
+  "created": "2026-11-17",
+  "events_used_for_lambda0": "confirmed_rental_only",
+  "unknown_disappearance": "never a rental; not used anywhere in V16 (V3/V5/V13 history: pushes p to 1.6)",
+  "formula": "lambda_t = lambda0(listing_day_t, month_t, F_t; city) * G(A/F_t);  G(p)=p^-raise (p>=1), p^-cut (p<1)",
+  "price_response": {
+    "form": "constant elasticity on each side of p=1 (V16.1)",
+    "raise_elasticity": 5.73,
+    "raise_elasticity_ci95": [
+      4.65,
+      7.59
+    ],
+    "raise_source": "2023 within-property price-change relistings where price is the only change (18,033 pairs, 3,105 raises; 26 other listing fields unchanged), Poisson on first-28-day confirmed rentals with city and month effects, cluster bootstrap",
+    "cut_elasticity": 3.14,
+    "cut_elasticity_ci95": [
+      2.55,
+      4.15
+    ],
+    "cut_to_raise_ratio": 0.5473,
+    "cut_source": "cross-sectional below-fair slope 0.631 x (within-property raise 5.73 / cross-sectional above-fair slope 1.153): the ML reference-rent error dilutes both sides equally (within-property cut slope has the wrong sign: landlords cut when a unit is not renting)",
+    "cut_side_check": {
+      "fit_raise_fixed_cut": 2.92,
+      "fit_free_raise": 4.27,
+      "fit_free_cut": 2.35,
+      "symmetric_wsse_ratio": 2.21,
+      "source": "estimation/03c_cut_side_attenuation_check.py (binned cross-section, |ln(A/F)| <= 0.3)"
+    },
+    "cross_section_slopes": {
+      "below_fair": 0.631,
+      "above_fair": 1.153
+    },
+    "robustness_all_pairs_elasticity": 4.14,
+    "robustness_all_pairs_ci95": [
+      3.14,
+      4.85
+    ],
+    "replication_2024q1": {
+      "elasticity": 5.73,
+      "ci95": [
+        3.23,
+        9.83
+      ],
+      "pairs": 6474,
+      "estimate": "2024Q1_clean_pairs"
+    },
+    "observed_raise_share_below_20pct": 0.905
+  },
+  "lambda0": {
+    "default_scenario": "broker_reference",
+    "scenarios": {
+      "broker_reference": "V15 calibrated baseline x R, R = broker-posted / V15-mix confirmed hazard (main)",
+      "observed_mix": "V15 calibrated baseline (actual poster mix; lower level, under-labelled)",
+      "broker_reference_interaction": "as main, with poster x rent-bin interaction (robustness)"
+    },
+    "covariates_added": [
+      "刊登者類型",
+      "物件類型"
+    ],
+    "property_type_mix": "exposure share of the city x rent bin, shrunk to the national rent-bin mix (2000 exposure-days)",
+    "temporal_calibration": {
+      "factor": 1.0,
+      "factor_ci_low": 1.0,
+      "factor_ci_high": 1.0,
+      "already_included_in_baseline": true,
+      "note": "最終版（2026-11-17）：不做時間校準，λ0 維持 2023 年 1–9 月估計的水準；2023 Q4 完全留出檢查：預測／實際 1.33（第四季市場變慢，列為限制）。V16.3 原本乘 0.7612278744677713。"
+    }
+  },
+  "listing": {
+    "relist_cycle_days": 33,
+    "rule": "listing-age clock restarts every 33 days; vacancy clock, F0 and GBM continue"
+  },
+  "price_support": {
+    "rule": "initial asking rent must lie in the 1–99% zD range of confirmed rentals (V15 support)",
+    "z_grid_bounds": [
+      -3.0,
+      4.0
+    ]
+  },
+  "simulation_defaults": {
+    "f0_method": "crqr_quantiles",
+    "f0_truncation_z": 1.96,
+    "lease_days": 365,
+    "failure_cutoff_days": 730,
+    "p_min": 0.75,
+    "p_max": 1.6
+  },
+  "reference_rent_models": {
+    "hazard_oof_lgbm": {
+      "role": "reference rent for hazard estimation (V12-A grouped OOF, user-built)",
+      "mape": 0.1372,
+      "log_residual_sd": 0.1847,
+      "interval_q10_q90_coverage": 0.7736
+    },
+    "web_ml_crqr": {
+      "role": "runtime point prediction and 90% CRQR (classmate, rent_model_bundle_model_final)",
+      "mape_final_unseen": 0.1003,
+      "r2_final_unseen": 0.9413,
+      "crqr90_coverage_final_unseen": 0.9005,
+      "crqr90_avg_width_2023": 6947,
+      "source": "Model正式版.ipynb cell 50 (final_teaching_metrics)"
+    }
+  },
+  "f0_consistency_check": {
+    "markup_share_of_residual_variance": 0.201,
+    "lambda0_deconvolution_factor": 1.0255,
+    "crqr_quality_width_scale": 0.8938,
+    "rule": "consistency check only: λ0 x factor (remove OOF pricing error) and F0 from CRQR scaled to its quality part; must agree with the main spec within 0.03 in p"
+  },
+  "design_goal": "high-rent properties must keep p < 1.6 (illiquid upper market); verified in validation suite",
+  "lambda0_calibration": {
+    "status": "V16.2 candidate (SimulationConfig.lambda0_calibration=\"city_rent\"); V16.1 main spec = \"none\"",
+    "training_period": "2023-01-01..2023-09-30 (Q4 kept for the back-test)",
+    "outcome": "confirmed rentals in the first listing cycle (days 1-33); unknown exits / expiry = censoring",
+    "expected_model": "broker-reference λ0 x poster labelling rate x property-type factor x G(A/F0), F0 | asking rent; λ0 flat beyond the outermost rent grid points, listings inside the rent bins' range (bin_edges)",
+    "labelling_rates": {
+      "0": 0.45670381594351167,
+      "1": 0.5740253410882147,
+      "2": 1.0
+    },
+    "markup_share_rho": 0.20122164048865618,
+    "fit": "penalised Poisson, one log multiplier per city x λ0 rent grid point (log-linear interpolation weights), shrunk toward the tier curve (六都 / 其他縣市), tier curves toward 1",
+    "kappa_expected_events": 100.0,
+    "kappa_sensitivity": [
+      30.0,
+      300.0
+    ],
+    "level_rescale": 0.760610956025081,
+    "level_rule": "total expected Jan-Sep events unchanged",
+    "training_listings": 643127,
+    "training_observed_events": 165621.0,
+    "calibration_range": [
+      0.34183288176334686,
+      1.8137226258613317
+    ],
+    "property_type_factor": "T = rr(type) / sum_s share_s(city, rent) rr(s); rr from model B (Jan-Sep): 整層住家 1.000, 獨立套房 1.246, 分租套房 0.727, 雅房 0.674"
+  }
+}

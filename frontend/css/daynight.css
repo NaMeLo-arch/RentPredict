@@ -1,0 +1,271 @@
+/* 共用背景 */
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: #000;
+  --canvas-particle-color: 255, 255, 255;
+  background: linear-gradient(to bottom, #b9e8ff, #f0fafd);
+  transition: color 1.5s ease;
+}
+body::before,
+#bgCanvas {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+}
+body::before {
+  content: "";
+  background: linear-gradient(to bottom, #1b263b, #1e1e1e);
+  opacity: 0;
+  transition: opacity 2s ease;
+}
+#bgCanvas {
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* 日夜切換按鈕 */
+.toggle-checkbox {
+  display: none;
+}
+.toggle-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 0 40px 0 30px;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 20px;
+  background: #f0f0f0;
+  font-size: 16px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+.toggle-icon {
+  font-size: 18px;
+  opacity: 0.4;
+  transition: opacity 0.3s;
+}
+
+/* 日夜 icon 狀態 */
+.toggle-checkbox:checked + .toggle-label {
+  background: #333;
+}
+.toggle-checkbox:checked + .toggle-label .moon,
+.toggle-checkbox:not(:checked) + .toggle-label .sun {
+  opacity: 1;
+}
+.toggle-checkbox:checked + .toggle-label .sun,
+.toggle-checkbox:not(:checked) + .toggle-label .moon {
+  opacity: 0.4;
+}
+
+/* 夜間模式 */
+body.dark-mode {
+  color: #e0e0e0;
+  --canvas-particle-color: 255, 250, 200;
+  --color-text: #e5e7eb;
+  --color-text-muted: #cbd5e1;
+  --color-surface: #2a2a2a;
+  --color-surface-muted: #1e1e1e;
+  --color-border: #555555;
+}
+body.dark-mode::before {
+  opacity: 1;
+}
+body.dark-mode label,
+body.dark-mode ::placeholder,
+body.dark-mode #favoritesList li,
+body.dark-mode #resetFormBtn {
+  color: #e0e0e0;
+}
+body.dark-mode .section-form,
+body.dark-mode #sidebar,
+body.dark-mode .tab-container{
+  background: #1e1e1e;
+  border-color: #444;
+}
+body.dark-mode .section-form {
+  background: transparent;
+}
+body.dark-mode input,
+body.dark-mode button,
+body.dark-mode .sidebar-footer,
+body.dark-mode .badge {
+  background: #333;
+  color: #fff;
+  border-color: #959393;
+}
+/* 🌟 專屬優化：確保三態選單在展開 size > 1 時，裡面的 option 樣式在雙模式下都清晰 */
+body.dark-mode .filter-options select,
+.ternary-select option {
+  background-color: inherit;
+  color: inherit;
+}
+
+body.dark-mode li button {
+  background: transparent;
+}
+body.dark-mode #historyTable tbody tr:hover,
+body.dark-mode #favoritesList li {
+  background: #444;
+}
+body.dark-mode .toast-message {
+  background: #eee;
+  color: #000;
+}
+
+body.dark-mode #close-welcome-x{
+  background-color: transparent;
+}
+
+/* 💡 1. 改變包裹著文字與選單的「小卡片卡 web 區塊」背景 */
+body.dark-mode .ternary-options label {
+  background-color: #2a2a2a !important; /* 換成質感的深灰色卡片底 */
+  color: #e0e0e0 !important;            /* 文字（如：可開伙、可養寵物）變成亮灰 */
+  border: 1px solid #444 !important;    /* 給它一個淡淡的細邊框 */
+}
+
+/* 💡 2. 改變下拉選單（Select）本身的背景與邊框 */
+body.dark-mode .filter-options select,
+body.dark-mode .ternary-select {
+  background-color: #1e1e1e !important; /* 選項框背景比卡片再深一點，做出微層次 */
+  color: #ffffff !important;            /* 「是/否/留空」文字變成純白 */
+  border: 1px solid #555 !important;    /* 選項框的邊框顏色 */
+}
+
+/* =========================================================================
+   🌙 暗黑模式：周邊與全新三態晶片牆優化
+   ========================================================================= */
+
+/* 1. 火車站與詳情區塊（保留並精簡） */
+body.dark-mode .Near-Station,
+body.dark-mode #detail,
+body.dark-mode #extra{
+  color: #ffffff;             
+  background: rgba(255, 255, 255, 0.05); /* 輕量透明白底，極具現代感 */
+}
+body.dark-mode .result-group-box,
+body.dark-mode #extra div {
+  background: #1e1e1e;                   /* 換成極具質感的進階深灰底 */
+}
+/* 2. 晶片牆群組標題：換成柔和的亮灰藍 */
+body.dark-mode .group-title {
+  color: #94a3b8; 
+}
+
+/* 3. 晶片牆「有 / 是」狀態：深藍透明底 + 亮藍字 */
+body.dark-mode .t-badge.status-yes {
+  background-color: rgba(3, 105, 161, 0.25); 
+  color: #38bdf8;                            
+  border-color: rgba(56, 189, 248, 0.4);
+}
+
+/* 4. 晶片牆「費用」狀態：深綠透明底 + 亮綠字 */
+body.dark-mode .t-badge.status-fee {
+  background-color: rgba(21, 128, 61, 0.25);  
+  color: #4ade80;                            
+  border-color: rgba(74, 222, 128, 0.4);
+}
+
+/* 5. 晶片牆「無 / 否」狀態：極低調半透明暗灰 + 刪除線 */
+body.dark-mode .t-badge.status-no {
+  background-color: rgba(255, 255, 255, 0.04); 
+  color: #64748b;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+body.dark-mode .prediction-status {
+  --status-bg: rgba(30, 41, 59, 0.92);
+  --status-border: #64748b;
+  --status-text: #e2e8f0;
+}
+body.dark-mode .prediction-status[data-state="loading"] {
+  --status-bg: rgba(120, 53, 15, 0.35);
+  --status-border: #d97706;
+  --status-text: #fde68a;
+}
+body.dark-mode .prediction-status[data-state="error"] {
+  --status-bg: rgba(136, 19, 55, 0.34);
+  --status-border: #e11d48;
+  --status-text: #fecdd3;
+}
+body.dark-mode .prediction-status[data-state="success"],
+body.dark-mode .prediction-status[data-state="fallback"] {
+  --status-bg: rgba(6, 95, 70, 0.34);
+  --status-border: #10b981;
+  --status-text: #a7f3d0;
+}
+body.dark-mode .prediction-status-actions button {
+  background: rgba(15, 23, 42, 0.55);
+}
+body.dark-mode .interval-block.cpi-adjusted {
+  background: rgba(6, 95, 70, 0.28);
+  color: #a7f3d0;
+}
+body.dark-mode .interval-block.raw-model {
+  background: rgba(51, 65, 85, 0.6);
+  color: #e2e8f0;
+}
+body.dark-mode .interval-block.market-reference {
+  background: rgba(30, 58, 138, 0.3);
+  color: #bfdbfe;
+}
+body.dark-mode .interval-block.interval-warning {
+  background: rgba(146, 64, 14, 0.28);
+  color: #fde68a;
+}
+body.dark-mode .form-card {
+  background:
+    radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--card-accent) 14%, transparent) 0 68px, transparent 69px),
+    var(--color-surface);
+}
+body.dark-mode .street-nav-card {
+  background:
+    radial-gradient(circle at 88% 12%, rgba(56, 189, 248, 0.13) 0 72px, transparent 73px),
+    linear-gradient(145deg, #172033, #152924);
+  border-color: #334155;
+}
+body.dark-mode .street-nav-card h3 {
+  color: #bae6fd;
+}
+body.dark-mode .street-nav-card p {
+  color: #cbd5e1;
+}
+body.dark-mode .side-scene {
+  opacity: 0.56;
+}
+body.dark-mode .side-building-image {
+  filter: saturate(0.72) brightness(0.68) contrast(1.04);
+}
+body.dark-mode .house-card {
+  background: #171717;
+  border-color: #3f3f46;
+}
+body.dark-mode #location,
+body.dark-mode .result-section-title {
+  color: #f1f5f9;
+}
+body.dark-mode .price-section {
+  background: linear-gradient(135deg, rgba(120, 53, 15, 0.28), rgba(67, 20, 7, 0.52));
+  border-color: rgba(251, 146, 60, 0.52);
+}
+body.dark-mode .price-label {
+  color: #fed7aa;
+}
+body.dark-mode .price-caption {
+  color: #fdba74;
+}
+body.dark-mode .price-tag {
+  color: #ff6b6b;
+}
+body.dark-mode .strategy-demo-card {
+  border-color: #3d584e;
+  border-left-color: #6ca78f;
+  background: linear-gradient(135deg, #18241f, #2b2419);
+}
+body.dark-mode .strategy-demo-icon { background: #294338; }
+body.dark-mode .strategy-demo-card h3 { color: #d8f0e5; }
+body.dark-mode .strategy-demo-card p { color: #b4c5bd; }
+body.dark-mode .strategy-demo-card span { color: #f0ad68; }

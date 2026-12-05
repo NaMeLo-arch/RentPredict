@@ -1,0 +1,2112 @@
+{
+  "schema": "rental-conditional-simulation.v1",
+  "city_code": 9,
+  "city": "屏東縣",
+  "version": "E2-B1",
+  "hedonic": "Additive",
+  "hedonic_beta_window": "2018-05..2023-12",
+  "train_start": "2018-05",
+  "train_end": "2023-12",
+  "origin": "2023-12",
+  "hpi_base": "2022-12=100",
+  "months": [
+    "2023-12",
+    "2024-01",
+    "2024-02",
+    "2024-03",
+    "2024-04",
+    "2024-05",
+    "2024-06",
+    "2024-07",
+    "2024-08",
+    "2024-09",
+    "2024-10",
+    "2024-11",
+    "2024-12",
+    "2025-01",
+    "2025-02",
+    "2025-03",
+    "2025-04",
+    "2025-05",
+    "2025-06",
+    "2025-07",
+    "2025-08",
+    "2025-09",
+    "2025-10",
+    "2025-11",
+    "2025-12",
+    "2026-01",
+    "2026-02",
+    "2026-03",
+    "2026-04",
+    "2026-05",
+    "2026-06",
+    "2026-07",
+    "2026-08",
+    "2026-09"
+  ],
+  "primary_model": "ARIMA_Incumbent",
+  "primary_label": "ARIMA(0,1,1)+drift（保留原規格）",
+  "primary_status": "Retain_Incumbent",
+  "applicable_horizon": "既有預測規格；長期外推仍為條件情境",
+  "market_risk_calibrated": false,
+  "scenario_metadata": {
+    "GBM_observed_proxy": {
+      "City_Code": "9",
+      "City": "屏東縣",
+      "Model": "GBM",
+      "Scenario": "GBM_observed_proxy",
+      "Status": "Conditional_Observed_HPI_Proxy",
+      "N_Paths": "5000",
+      "Seed": "20262008",
+      "Version": "E2-B1",
+      "Origin": "2023-12",
+      "NPZ_File": "city_09_paths.npz",
+      "Array_HPI": "GBM_observed_proxy_hpi",
+      "Array_Multipliers": "GBM_observed_proxy_multipliers",
+      "Target": "Observed_HPI_Proxy",
+      "Identification": "Adjacent_Increment_Gaussian_Assumption",
+      "Role": "Comparator_Conditional_Sensitivity",
+      "Role_Explanation": "原ARIMA規格 observed-HPI代理；不等於已排除測量誤差",
+      "Primary_Model_Status": "Retain_Incumbent",
+      "Applicable_Horizon": ""
+    },
+    "Trend_mean": {
+      "City_Code": "9",
+      "City": "屏東縣",
+      "Model": "Trend",
+      "Scenario": "Trend_mean",
+      "Status": "Deterministic_Mean_Only",
+      "N_Paths": "1",
+      "Seed": "20262009",
+      "Version": "E2-B1",
+      "Origin": "2023-12",
+      "NPZ_File": "city_09_paths.npz",
+      "Array_HPI": "Trend_mean_hpi",
+      "Array_Multipliers": "Trend_mean_multipliers",
+      "Target": "Deterministic_Mean",
+      "Identification": "Mean_Only_OLS_Observation_PI",
+      "Role": "Mean_Comparator",
+      "Role_Explanation": "確定性均值；是否主模型請看city_model_handoff",
+      "Primary_Model_Status": "Retain_Incumbent",
+      "Applicable_Horizon": ""
+    },
+    "SS_latent": {
+      "City_Code": "9",
+      "City": "屏東縣",
+      "Model": "State-Space",
+      "Scenario": "SS_latent",
+      "Status": "Conditional_Latent_Model_Based_Interior_Local_Precision",
+      "N_Paths": "5000",
+      "Seed": "20262010",
+      "Version": "E2-B1",
+      "Origin": "2023-12",
+      "NPZ_File": "city_09_paths.npz",
+      "Array_HPI": "SS_latent_hpi",
+      "Array_Multipliers": "SS_latent_multipliers",
+      "Target": "Latent_Market",
+      "Identification": "Interior_Local_Precision",
+      "Role": "Research_Challenger_Conditional_Scenario",
+      "Role_Explanation": "原ARIMA規格 observed-HPI代理；不等於已排除測量誤差",
+      "Primary_Model_Status": "Retain_Incumbent",
+      "Applicable_Horizon": ""
+    },
+    "SS_observed": {
+      "City_Code": "9",
+      "City": "屏東縣",
+      "Model": "State-Space",
+      "Scenario": "SS_observed",
+      "Status": "Observed_HPI_PI_Only_Not_Market_Shocks",
+      "N_Paths": "5000",
+      "Seed": "20262010",
+      "Version": "E2-B1",
+      "Origin": "2023-12",
+      "NPZ_File": "city_09_paths.npz",
+      "Array_HPI": "SS_observed_hpi",
+      "Array_Multipliers": "SS_observed_multipliers",
+      "Target": "Observed_HPI_Proxy",
+      "Identification": "Interior_Local_Precision",
+      "Role": "Observed_HPI_Validation_Only",
+      "Role_Explanation": "觀測HPI驗證分布，非市場永久衝擊",
+      "Primary_Model_Status": "Retain_Incumbent",
+      "Applicable_Horizon": ""
+    },
+    "ARIMA_Incumbent_observed_proxy": {
+      "City_Code": "9",
+      "City": "屏東縣",
+      "Model": "ARIMA_Incumbent",
+      "Scenario": "ARIMA_Incumbent_observed_proxy",
+      "Status": "Conditional_Observed_HPI_Proxy",
+      "N_Paths": "5000",
+      "Seed": "20262011",
+      "Version": "E2-B1",
+      "Origin": "2023-12",
+      "NPZ_File": "city_09_paths.npz",
+      "Array_HPI": "ARIMA_Incumbent_observed_proxy_hpi",
+      "Array_Multipliers": "ARIMA_Incumbent_observed_proxy_multipliers",
+      "Target": "Observed_HPI_Proxy",
+      "Identification": "Conditional_Stationary_ARMA",
+      "Role": "Primary_Forecast_Conditional_Scenario",
+      "Role_Explanation": "原ARIMA規格 observed-HPI代理；不等於已排除測量誤差",
+      "Primary_Model_Status": "Retain_Incumbent",
+      "Applicable_Horizon": ""
+    },
+    "Trend_residual_iid": {
+      "City_Code": "9",
+      "City": "屏東縣",
+      "Model": "Trend",
+      "Scenario": "Trend_residual_iid",
+      "Status": "Conditional_Historical_Residual_Observed_Proxy_Not_Calibrated",
+      "N_Paths": "user_selected",
+      "Seed": "user_selected",
+      "Version": "E2-B1",
+      "Origin": "2023-12",
+      "NPZ_File": "",
+      "Array_HPI": "hpi",
+      "Array_Multipliers": "multipliers",
+      "Target": "Observed_HPI_Residual_Proxy",
+      "Identification": "Mean_Only_OLS_Observation_PI",
+      "Role": "Comparator_Trend_Stochastic_Sensitivity",
+      "Role_Explanation": "Fixed Trend mean plus empirical monthly deviations; not a new fitted model or identified market-only risk",
+      "Primary_Model_Status": "Retain_Incumbent",
+      "Applicable_Horizon": "既有預測規格；長期外推仍為條件情境",
+      "Sampling_Method": "Historical_Residual_IID",
+      "Block_Length": "1",
+      "Sampling_Suitability": "IID_Not_Recommended_For_Serially_Correlated_Trend_Comparator;Stationarity_Unresolved"
+    },
+    "Trend_residual_blocks_3": {
+      "City_Code": "9",
+      "City": "屏東縣",
+      "Model": "Trend",
+      "Scenario": "Trend_residual_blocks_3",
+      "Status": "Conditional_Historical_Residual_Observed_Proxy_Not_Calibrated",
+      "N_Paths": "user_selected",
+      "Seed": "user_selected",
+      "Version": "E2-B1",
+      "Origin": "2023-12",
+      "NPZ_File": "",
+      "Array_HPI": "hpi",
+      "Array_Multipliers": "multipliers",
+      "Target": "Observed_HPI_Residual_Proxy",
+      "Identification": "Mean_Only_OLS_Observation_PI",
+      "Role": "Comparator_Trend_Stochastic_Sensitivity",
+      "Role_Explanation": "Fixed Trend mean plus empirical monthly deviations; not a new fitted model or identified market-only risk",
+      "Primary_Model_Status": "Retain_Incumbent",
+      "Applicable_Horizon": "既有預測規格；長期外推仍為條件情境",
+      "Sampling_Method": "Calendar_Valid_Moving_Block_Residuals",
+      "Block_Length": "3",
+      "Sampling_Suitability": "Within_Block_Dependence_Only_Not_A_Full_Dynamic_Correction;Stationarity_Unresolved"
+    },
+    "Trend_residual_blocks_6": {
+      "City_Code": "9",
+      "City": "屏東縣",
+      "Model": "Trend",
+      "Scenario": "Trend_residual_blocks_6",
+      "Status": "Conditional_Historical_Residual_Observed_Proxy_Not_Calibrated",
+      "N_Paths": "user_selected",
+      "Seed": "user_selected",
+      "Version": "E2-B1",
+      "Origin": "2023-12",
+      "NPZ_File": "",
+      "Array_HPI": "hpi",
+      "Array_Multipliers": "multipliers",
+      "Target": "Observed_HPI_Residual_Proxy",
+      "Identification": "Mean_Only_OLS_Observation_PI",
+      "Role": "Comparator_Trend_Stochastic_Sensitivity",
+      "Role_Explanation": "Fixed Trend mean plus empirical monthly deviations; not a new fitted model or identified market-only risk",
+      "Primary_Model_Status": "Retain_Incumbent",
+      "Applicable_Horizon": "既有預測規格；長期外推仍為條件情境",
+      "Sampling_Method": "Calendar_Valid_Moving_Block_Residuals",
+      "Block_Length": "6",
+      "Sampling_Suitability": "Within_Block_Dependence_Only_Not_A_Full_Dynamic_Correction;Stationarity_Unresolved"
+    }
+  },
+  "models": {
+    "GBM": {
+      "model_id": "GBM",
+      "parameters": {
+        "d": 0.007818544628247808,
+        "sigma": 0.043820121506022845
+      },
+      "parameter_SE": {
+        "d": 0.005804116882524905,
+        "sigma": 0.004140612283056057
+      },
+      "identification": "Adjacent_Increment_Gaussian_Assumption",
+      "n_calendar": 68,
+      "n_observed": 61,
+      "missing_months": [
+        "2021-06",
+        "2021-07",
+        "2021-08",
+        "2021-09",
+        "2021-10",
+        "2023-04",
+        "2023-10"
+      ],
+      "scenarios": [
+        "GBM_observed_proxy"
+      ],
+      "primary": false,
+      "engine": "GBM",
+      "simulation": {
+        "origin_log_hpi": 4.681520599057837,
+        "d": 0.007818544628247808,
+        "sigma": 0.043820121506022845,
+        "mu": 0.008778646152649111
+      },
+      "saved_forecast": {
+        "log_mean": [
+          4.689339143686085,
+          4.697157688314332,
+          4.70497623294258,
+          4.712794777570828,
+          4.720613322199076,
+          4.728431866827324,
+          4.736250411455572,
+          4.74406895608382,
+          4.751887500712067,
+          4.759706045340315,
+          4.767524589968563,
+          4.77534313459681,
+          4.783161679225058,
+          4.790980223853306,
+          4.798798768481555,
+          4.806617313109802,
+          4.81443585773805,
+          4.822254402366298,
+          4.830072946994545,
+          4.837891491622793,
+          4.845710036251041,
+          4.853528580879289,
+          4.861347125507536,
+          4.869165670135785,
+          4.876984214764033,
+          4.88480275939228,
+          4.892621304020528,
+          4.900439848648776,
+          4.908258393277023,
+          4.916076937905271,
+          4.923895482533519,
+          4.931714027161767,
+          4.939532571790014
+        ],
+        "log_variance": [
+          0.0019202030488026,
+          0.0038404060976052,
+          0.0057606091464078,
+          0.0076808121952104,
+          0.009601015244013,
+          0.0115212182928156,
+          0.0134414213416182,
+          0.0153616243904208,
+          0.0172818274392234,
+          0.019202030488026,
+          0.0211222335368286,
+          0.0230424365856312,
+          0.0249626396344338,
+          0.0268828426832364,
+          0.028803045732039,
+          0.0307232487808416,
+          0.0326434518296443,
+          0.0345636548784469,
+          0.0364838579272495,
+          0.0384040609760521,
+          0.0403242640248547,
+          0.0422444670736573,
+          0.0441646701224599,
+          0.0460848731712625,
+          0.0480050762200651,
+          0.0499252792688677,
+          0.0518454823176703,
+          0.0537656853664729,
+          0.0556858884152755,
+          0.0576060914640781,
+          0.0595262945128807,
+          0.0614464975616833,
+          0.0633667006104859
+        ],
+        "mean_hpi": [
+          108.8857584743814,
+          109.8458359436218,
+          110.8143786957408,
+          111.791461371605,
+          112.7771592702111,
+          113.7715483544891,
+          114.7747052571564,
+          115.7867072866231,
+          116.8076324329504,
+          117.8375593738604,
+          118.8765674807997,
+          119.924736825056,
+          120.982148183929,
+          122.0488830469553,
+          123.1250236221886,
+          124.2106528425349,
+          125.3058543721436,
+          126.4107126128557,
+          127.5253127107076,
+          128.6497405624931,
+          129.7840828223831,
+          130.9284269086036,
+          132.0828610101725,
+          133.2474740936963,
+          134.4223559102256,
+          135.6075970021722,
+          136.803288710287,
+          138.0095231806988,
+          139.2263933720156,
+          140.4539930624886,
+          141.6924168572391,
+          142.9417601955494,
+          144.202119358218
+        ],
+        "target": "Observed_HPI",
+        "simulation_variance_applies_to": [
+          "GBM_observed_proxy"
+        ]
+      }
+    },
+    "Trend": {
+      "model_id": "Trend",
+      "parameters": {
+        "const": 4.3026802293201785,
+        "t": 0.005327208309836483
+      },
+      "parameter_SE": {
+        "const": 0.012496668405475303,
+        "t": 0.0003305432670742188
+      },
+      "identification": "Mean_Only_OLS_Observation_PI",
+      "n_calendar": 68,
+      "n_observed": 61,
+      "missing_months": [
+        "2021-06",
+        "2021-07",
+        "2021-08",
+        "2021-09",
+        "2021-10",
+        "2023-04",
+        "2023-10"
+      ],
+      "scenarios": [
+        "Trend_mean",
+        "Trend_residual_iid",
+        "Trend_residual_blocks_3",
+        "Trend_residual_blocks_6"
+      ],
+      "primary": false,
+      "engine": "Trend_mean",
+      "simulation": {
+        "origin_log_hpi": 4.681520599057837,
+        "const": 4.3026802293201785,
+        "slope": 0.005327208309836483,
+        "origin_calendar_t": 67,
+        "duan_smearing": 1.0012824449974143
+      },
+      "saved_forecast": {
+        "log_mean": [
+          4.664930394389059,
+          4.670257602698896,
+          4.675584811008732,
+          4.680912019318569,
+          4.686239227628406,
+          4.691566435938242,
+          4.696893644248078,
+          4.702220852557915,
+          4.707548060867751,
+          4.712875269177587,
+          4.718202477487424,
+          4.723529685797261,
+          4.728856894107097,
+          4.734184102416934,
+          4.73951131072677,
+          4.744838519036606,
+          4.750165727346443,
+          4.75549293565628,
+          4.760820143966116,
+          4.766147352275953,
+          4.771474560585789,
+          4.776801768895625,
+          4.782128977205462,
+          4.787456185515298,
+          4.792783393825135,
+          4.798110602134972,
+          4.803437810444808,
+          4.808765018754644,
+          4.814092227064481,
+          4.819419435374317,
+          4.824746643684154,
+          4.830073851993991,
+          4.835401060303827
+        ],
+        "log_variance": [
+          0.0028365693446134,
+          0.0028445201649643,
+          0.0028526895030179,
+          0.0028610773587744,
+          0.0028696837322337,
+          0.0028785086233957,
+          0.0028875520322607,
+          0.0028968139588284,
+          0.0029062944030989,
+          0.0029159933650723,
+          0.0029259108447485,
+          0.0029360468421274,
+          0.0029464013572093,
+          0.0029569743899939,
+          0.0029677659404813,
+          0.0029787760086716,
+          0.0029900045945646,
+          0.0030014516981605,
+          0.0030131173194592,
+          0.0030250014584608,
+          0.0030371041151651,
+          0.0030494252895722,
+          0.0030619649816822,
+          0.003074723191495,
+          0.0030876999190106,
+          0.003100895164229,
+          0.0031143089271503,
+          0.0031279412077743,
+          0.0031417920061012,
+          0.0031558613221308,
+          0.0031701491558633,
+          0.0031846555072987,
+          0.0031993803764368
+        ],
+        "mean_hpi": [
+          106.2943378058172,
+          106.8621008387197,
+          107.4328965342098,
+          108.0067410910215,
+          108.583650794413,
+          109.1636420166293,
+          109.7467312173661,
+          110.3329349442376,
+          110.9222698332457,
+          111.5147526092521,
+          112.1104000864533,
+          112.7092291688573,
+          113.3112568507637,
+          113.9165002172459,
+          114.5249764446357,
+          115.1367028010112,
+          115.7516966466865,
+          116.3699754347042,
+          116.9915567113316,
+          117.6164581165575,
+          118.2446973845936,
+          118.8762923443774,
+          119.5112609200785,
+          120.1496211316068,
+          120.7913910951245,
+          121.4365890235595,
+          122.0852332271229,
+          122.7373421138283,
+          123.3929341900144,
+          124.0520280608699,
+          124.714642430962,
+          125.3807961047664,
+          126.050507987202
+        ],
+        "target": "Observed_HPI",
+        "simulation_variance_applies_to": []
+      },
+      "historical_residuals": {
+        "source": "Saved_E2_B1_OLS_residuals",
+        "months": [
+          "2018-05",
+          "2018-06",
+          "2018-07",
+          "2018-08",
+          "2018-09",
+          "2018-10",
+          "2018-11",
+          "2018-12",
+          "2019-01",
+          "2019-02",
+          "2019-03",
+          "2019-04",
+          "2019-05",
+          "2019-06",
+          "2019-07",
+          "2019-08",
+          "2019-09",
+          "2019-10",
+          "2019-11",
+          "2019-12",
+          "2020-01",
+          "2020-02",
+          "2020-03",
+          "2020-04",
+          "2020-05",
+          "2020-06",
+          "2020-07",
+          "2020-08",
+          "2020-09",
+          "2020-10",
+          "2020-11",
+          "2020-12",
+          "2021-01",
+          "2021-02",
+          "2021-03",
+          "2021-04",
+          "2021-05",
+          "2021-06",
+          "2021-07",
+          "2021-08",
+          "2021-09",
+          "2021-10",
+          "2021-11",
+          "2021-12",
+          "2022-01",
+          "2022-02",
+          "2022-03",
+          "2022-04",
+          "2022-05",
+          "2022-06",
+          "2022-07",
+          "2022-08",
+          "2022-09",
+          "2022-10",
+          "2022-11",
+          "2022-12",
+          "2023-01",
+          "2023-02",
+          "2023-03",
+          "2023-04",
+          "2023-05",
+          "2023-06",
+          "2023-07",
+          "2023-08",
+          "2023-09",
+          "2023-10",
+          "2023-11",
+          "2023-12"
+        ],
+        "n_observed": 61,
+        "removed_log_residual_mean": 2.0821231806084904e-15,
+        "centered_calendar_residuals": [
+          0.07334695478588552,
+          0.04065777288693498,
+          0.1144322979527296,
+          0.02296753430377732,
+          0.04206929285132924,
+          0.047966001972513134,
+          -0.04982349245684001,
+          0.07688319322271622,
+          0.0466063641615794,
+          0.014402044856796664,
+          0.0569162098195545,
+          -0.005463743899563362,
+          -0.023164258312024927,
+          0.006759516475692755,
+          0.017785516177429322,
+          0.003541607883187275,
+          -0.023190951446166203,
+          0.01358441280284653,
+          -0.07687214839775111,
+          -0.0658981755431188,
+          -0.048907387333649716,
+          -0.023049753704661974,
+          -0.015973494967138485,
+          -0.00932131091541985,
+          0.011775043494966525,
+          0.005407272565396553,
+          -0.03431514307827341,
+          -0.03367519720251563,
+          -0.008494254828497944,
+          -0.03933732822553124,
+          -0.10428723337102971,
+          -0.054105100981711146,
+          -0.006395107348871804,
+          -0.03208234839669663,
+          -0.029118687571720286,
+          -0.022824771387100234,
+          -0.01243018034099505,
+          null,
+          null,
+          null,
+          null,
+          null,
+          -0.14162554114549883,
+          -0.1181373746647004,
+          -0.028586512832573824,
+          -0.021814357626661035,
+          -0.034270661103094596,
+          -0.029880693169147626,
+          0.03175613564299842,
+          0.027630925388257538,
+          -0.026646328511293532,
+          -0.033540719299930494,
+          -0.027945725379895897,
+          0.013782006357881876,
+          0.03488359408210209,
+          0.00949349962690485,
+          0.009430067898662436,
+          0.017532619172720892,
+          0.0828187808159028,
+          null,
+          0.060571237062417765,
+          0.117947299676502,
+          0.10679777535871496,
+          0.031981977945825385,
+          0.030763211309982857,
+          null,
+          -0.011229596088747712,
+          0.021917412978612077
+        ],
+        "blocks": {
+          "1": {
+            "calendar_indices": [
+              [
+                0
+              ],
+              [
+                1
+              ],
+              [
+                2
+              ],
+              [
+                3
+              ],
+              [
+                4
+              ],
+              [
+                5
+              ],
+              [
+                6
+              ],
+              [
+                7
+              ],
+              [
+                8
+              ],
+              [
+                9
+              ],
+              [
+                10
+              ],
+              [
+                11
+              ],
+              [
+                12
+              ],
+              [
+                13
+              ],
+              [
+                14
+              ],
+              [
+                15
+              ],
+              [
+                16
+              ],
+              [
+                17
+              ],
+              [
+                18
+              ],
+              [
+                19
+              ],
+              [
+                20
+              ],
+              [
+                21
+              ],
+              [
+                22
+              ],
+              [
+                23
+              ],
+              [
+                24
+              ],
+              [
+                25
+              ],
+              [
+                26
+              ],
+              [
+                27
+              ],
+              [
+                28
+              ],
+              [
+                29
+              ],
+              [
+                30
+              ],
+              [
+                31
+              ],
+              [
+                32
+              ],
+              [
+                33
+              ],
+              [
+                34
+              ],
+              [
+                35
+              ],
+              [
+                36
+              ],
+              [
+                42
+              ],
+              [
+                43
+              ],
+              [
+                44
+              ],
+              [
+                45
+              ],
+              [
+                46
+              ],
+              [
+                47
+              ],
+              [
+                48
+              ],
+              [
+                49
+              ],
+              [
+                50
+              ],
+              [
+                51
+              ],
+              [
+                52
+              ],
+              [
+                53
+              ],
+              [
+                54
+              ],
+              [
+                55
+              ],
+              [
+                56
+              ],
+              [
+                57
+              ],
+              [
+                58
+              ],
+              [
+                60
+              ],
+              [
+                61
+              ],
+              [
+                62
+              ],
+              [
+                63
+              ],
+              [
+                64
+              ],
+              [
+                66
+              ],
+              [
+                67
+              ]
+            ],
+            "mean_exp_by_phase": [
+              1.0012824449974123
+            ],
+            "block_count": 61,
+            "distinct_months_supported": 61,
+            "observed_months_not_in_full_blocks": [],
+            "all_observed_residuals_kept_in_source_pool": true,
+            "draw_policy": "Uniform overlapping full calendar blocks; independent block draws; phase-specific population mean correction"
+          },
+          "3": {
+            "calendar_indices": [
+              [
+                0,
+                1,
+                2
+              ],
+              [
+                1,
+                2,
+                3
+              ],
+              [
+                2,
+                3,
+                4
+              ],
+              [
+                3,
+                4,
+                5
+              ],
+              [
+                4,
+                5,
+                6
+              ],
+              [
+                5,
+                6,
+                7
+              ],
+              [
+                6,
+                7,
+                8
+              ],
+              [
+                7,
+                8,
+                9
+              ],
+              [
+                8,
+                9,
+                10
+              ],
+              [
+                9,
+                10,
+                11
+              ],
+              [
+                10,
+                11,
+                12
+              ],
+              [
+                11,
+                12,
+                13
+              ],
+              [
+                12,
+                13,
+                14
+              ],
+              [
+                13,
+                14,
+                15
+              ],
+              [
+                14,
+                15,
+                16
+              ],
+              [
+                15,
+                16,
+                17
+              ],
+              [
+                16,
+                17,
+                18
+              ],
+              [
+                17,
+                18,
+                19
+              ],
+              [
+                18,
+                19,
+                20
+              ],
+              [
+                19,
+                20,
+                21
+              ],
+              [
+                20,
+                21,
+                22
+              ],
+              [
+                21,
+                22,
+                23
+              ],
+              [
+                22,
+                23,
+                24
+              ],
+              [
+                23,
+                24,
+                25
+              ],
+              [
+                24,
+                25,
+                26
+              ],
+              [
+                25,
+                26,
+                27
+              ],
+              [
+                26,
+                27,
+                28
+              ],
+              [
+                27,
+                28,
+                29
+              ],
+              [
+                28,
+                29,
+                30
+              ],
+              [
+                29,
+                30,
+                31
+              ],
+              [
+                30,
+                31,
+                32
+              ],
+              [
+                31,
+                32,
+                33
+              ],
+              [
+                32,
+                33,
+                34
+              ],
+              [
+                33,
+                34,
+                35
+              ],
+              [
+                34,
+                35,
+                36
+              ],
+              [
+                42,
+                43,
+                44
+              ],
+              [
+                43,
+                44,
+                45
+              ],
+              [
+                44,
+                45,
+                46
+              ],
+              [
+                45,
+                46,
+                47
+              ],
+              [
+                46,
+                47,
+                48
+              ],
+              [
+                47,
+                48,
+                49
+              ],
+              [
+                48,
+                49,
+                50
+              ],
+              [
+                49,
+                50,
+                51
+              ],
+              [
+                50,
+                51,
+                52
+              ],
+              [
+                51,
+                52,
+                53
+              ],
+              [
+                52,
+                53,
+                54
+              ],
+              [
+                53,
+                54,
+                55
+              ],
+              [
+                54,
+                55,
+                56
+              ],
+              [
+                55,
+                56,
+                57
+              ],
+              [
+                56,
+                57,
+                58
+              ],
+              [
+                60,
+                61,
+                62
+              ],
+              [
+                61,
+                62,
+                63
+              ],
+              [
+                62,
+                63,
+                64
+              ]
+            ],
+            "mean_exp_by_phase": [
+              0.9987619572477641,
+              0.9991605712234966,
+              1.0001035629730288
+            ],
+            "block_count": 53,
+            "distinct_months_supported": 59,
+            "observed_months_not_in_full_blocks": [
+              "2023-11",
+              "2023-12"
+            ],
+            "all_observed_residuals_kept_in_source_pool": true,
+            "draw_policy": "Uniform overlapping full calendar blocks; independent block draws; phase-specific population mean correction"
+          },
+          "6": {
+            "calendar_indices": [
+              [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              [
+                2,
+                3,
+                4,
+                5,
+                6,
+                7
+              ],
+              [
+                3,
+                4,
+                5,
+                6,
+                7,
+                8
+              ],
+              [
+                4,
+                5,
+                6,
+                7,
+                8,
+                9
+              ],
+              [
+                5,
+                6,
+                7,
+                8,
+                9,
+                10
+              ],
+              [
+                6,
+                7,
+                8,
+                9,
+                10,
+                11
+              ],
+              [
+                7,
+                8,
+                9,
+                10,
+                11,
+                12
+              ],
+              [
+                8,
+                9,
+                10,
+                11,
+                12,
+                13
+              ],
+              [
+                9,
+                10,
+                11,
+                12,
+                13,
+                14
+              ],
+              [
+                10,
+                11,
+                12,
+                13,
+                14,
+                15
+              ],
+              [
+                11,
+                12,
+                13,
+                14,
+                15,
+                16
+              ],
+              [
+                12,
+                13,
+                14,
+                15,
+                16,
+                17
+              ],
+              [
+                13,
+                14,
+                15,
+                16,
+                17,
+                18
+              ],
+              [
+                14,
+                15,
+                16,
+                17,
+                18,
+                19
+              ],
+              [
+                15,
+                16,
+                17,
+                18,
+                19,
+                20
+              ],
+              [
+                16,
+                17,
+                18,
+                19,
+                20,
+                21
+              ],
+              [
+                17,
+                18,
+                19,
+                20,
+                21,
+                22
+              ],
+              [
+                18,
+                19,
+                20,
+                21,
+                22,
+                23
+              ],
+              [
+                19,
+                20,
+                21,
+                22,
+                23,
+                24
+              ],
+              [
+                20,
+                21,
+                22,
+                23,
+                24,
+                25
+              ],
+              [
+                21,
+                22,
+                23,
+                24,
+                25,
+                26
+              ],
+              [
+                22,
+                23,
+                24,
+                25,
+                26,
+                27
+              ],
+              [
+                23,
+                24,
+                25,
+                26,
+                27,
+                28
+              ],
+              [
+                24,
+                25,
+                26,
+                27,
+                28,
+                29
+              ],
+              [
+                25,
+                26,
+                27,
+                28,
+                29,
+                30
+              ],
+              [
+                26,
+                27,
+                28,
+                29,
+                30,
+                31
+              ],
+              [
+                27,
+                28,
+                29,
+                30,
+                31,
+                32
+              ],
+              [
+                28,
+                29,
+                30,
+                31,
+                32,
+                33
+              ],
+              [
+                29,
+                30,
+                31,
+                32,
+                33,
+                34
+              ],
+              [
+                30,
+                31,
+                32,
+                33,
+                34,
+                35
+              ],
+              [
+                31,
+                32,
+                33,
+                34,
+                35,
+                36
+              ],
+              [
+                42,
+                43,
+                44,
+                45,
+                46,
+                47
+              ],
+              [
+                43,
+                44,
+                45,
+                46,
+                47,
+                48
+              ],
+              [
+                44,
+                45,
+                46,
+                47,
+                48,
+                49
+              ],
+              [
+                45,
+                46,
+                47,
+                48,
+                49,
+                50
+              ],
+              [
+                46,
+                47,
+                48,
+                49,
+                50,
+                51
+              ],
+              [
+                47,
+                48,
+                49,
+                50,
+                51,
+                52
+              ],
+              [
+                48,
+                49,
+                50,
+                51,
+                52,
+                53
+              ],
+              [
+                49,
+                50,
+                51,
+                52,
+                53,
+                54
+              ],
+              [
+                50,
+                51,
+                52,
+                53,
+                54,
+                55
+              ],
+              [
+                51,
+                52,
+                53,
+                54,
+                55,
+                56
+              ],
+              [
+                52,
+                53,
+                54,
+                55,
+                56,
+                57
+              ],
+              [
+                53,
+                54,
+                55,
+                56,
+                57,
+                58
+              ]
+            ],
+            "mean_exp_by_phase": [
+              0.99195864959697,
+              0.9938921592349467,
+              0.9949807033950976,
+              0.992428905738155,
+              0.9922804008990173,
+              0.993751196496725
+            ],
+            "block_count": 44,
+            "distinct_months_supported": 54,
+            "observed_months_not_in_full_blocks": [
+              "2023-05",
+              "2023-06",
+              "2023-07",
+              "2023-08",
+              "2023-09",
+              "2023-11",
+              "2023-12"
+            ],
+            "all_observed_residuals_kept_in_source_pool": true,
+            "draw_policy": "Uniform overlapping full calendar blocks; independent block draws; phase-specific population mean correction"
+          }
+        },
+        "diagnostics": {
+          "City": "屏東縣",
+          "Version": "E2-B1",
+          "Model": "Trend",
+          "Fit_Status": "Converged",
+          "Converged": true,
+          "Fit_N": 61,
+          "Identification": "Mean_Only_OLS_Observation_PI",
+          "Basic_Diagnostics_Available": true,
+          "Raw_Concern": "自相關",
+          "Holm_Concern": "自相關",
+          "Raw_None": false,
+          "Holm_None": false,
+          "LB_Min_P": 6.523498163116175e-05,
+          "LB_N": 37,
+          "Shapiro_P": 0.2962630978401349,
+          "JB_P": 0.5993575007922229,
+          "Normality_N": 61,
+          "ARCH_P": 0.8297925056810282,
+          "ADF_P": 0.0924284247726969,
+          "KPSS_P": 0.0101959490957009,
+          "Stationarity": "非平穩疑慮"
+        },
+        "variance_proxy_not_identified_pure_market_shocks": true
+      }
+    },
+    "State-Space": {
+      "model_id": "State-Space",
+      "parameters": {
+        "sigma2.irregular": 0.0008119397334905279,
+        "sigma2.level": 0.00040214312510669523,
+        "beta.calendar_month": 0.004599900282379257
+      },
+      "parameter_SE": {
+        "sigma2.irregular": 0.00023464028798239004,
+        "sigma2.level": 0.00018586699653077023,
+        "beta.calendar_month": 0.0024922005474049286
+      },
+      "identification": "Interior_Local_Precision",
+      "n_calendar": 68,
+      "n_observed": 61,
+      "missing_months": [
+        "2021-06",
+        "2021-07",
+        "2021-08",
+        "2021-09",
+        "2021-10",
+        "2023-04",
+        "2023-10"
+      ],
+      "scenarios": [
+        "SS_latent",
+        "SS_observed"
+      ],
+      "primary": false,
+      "engine": "SS_M2",
+      "simulation": {
+        "origin_log_hpi": 4.681520599057837,
+        "d": 0.004599900282379257,
+        "q": 0.00040214312510669523,
+        "R": 0.0008119397334905279,
+        "filtered_market_log_mean": 4.676250286489279,
+        "filtered_variance": 0.00042411595135603873,
+        "noise_fraction": 0.801511036117174
+      },
+      "saved_forecast": {
+        "log_mean": [
+          4.680850186771658,
+          4.685450087054037,
+          4.690049987336417,
+          4.694649887618796,
+          4.699249787901175,
+          4.703849688183555,
+          4.708449588465934,
+          4.713049488748313,
+          4.717649389030693,
+          4.722249289313072,
+          4.726849189595451,
+          4.73144908987783,
+          4.736048990160209,
+          4.740648890442588,
+          4.745248790724968,
+          4.749848691007347,
+          4.754448591289727,
+          4.759048491572106,
+          4.763648391854485,
+          4.768248292136864,
+          4.772848192419243,
+          4.777448092701623,
+          4.782047992984002,
+          4.786647893266381,
+          4.79124779354876,
+          4.795847693831139,
+          4.800447594113519,
+          4.805047494395899,
+          4.809647394678278,
+          4.814247294960657,
+          4.818847195243036,
+          4.823447095525415,
+          4.828046995807794
+        ],
+        "log_variance": [
+          0.0016381988099532,
+          0.0020403419350599,
+          0.0024424850601666,
+          0.0028446281852733,
+          0.00324677131038,
+          0.0036489144354867,
+          0.0040510575605934,
+          0.0044532006857001,
+          0.0048553438108068,
+          0.0052574869359135,
+          0.0056596300610202,
+          0.0060617731861269,
+          0.0064639163112336,
+          0.0068660594363403,
+          0.0072682025614469,
+          0.0076703456865536,
+          0.0080724888116603,
+          0.008474631936767,
+          0.0088767750618737,
+          0.0092789181869804,
+          0.0096810613120871,
+          0.0100832044371938,
+          0.0104853475623005,
+          0.0108874906874072,
+          0.0112896338125139,
+          0.0116917769376206,
+          0.0120939200627273,
+          0.012496063187834,
+          0.0128982063129407,
+          0.0133003494380474,
+          0.0137024925631541,
+          0.0141046356882608,
+          0.0145067788133675
+        ],
+        "mean_hpi": [
+          107.9501218989164,
+          108.4696334771746,
+          108.9916452126831,
+          109.5161691374862,
+          110.0432173415324,
+          110.5728019729535,
+          111.1049352383441,
+          111.6396294030435,
+          112.1768967914179,
+          112.7167497871448,
+          113.2592008334981,
+          113.8042624336356,
+          114.3519471508864,
+          114.9022676090409,
+          115.4552364926417,
+          116.0108665472758,
+          116.5691705798687,
+          117.1301614589795,
+          117.6938521150971,
+          118.260255540939,
+          118.8293847917499,
+          119.4012529856035,
+          119.975873303704,
+          120.5532589906907,
+          121.1334233549427,
+          121.716379768886,
+          122.3021416693016,
+          122.890722557635,
+          123.4821360003079,
+          124.0763956290304,
+          124.6735151411155,
+          125.2735082997949,
+          125.8763889345356
+        ],
+        "target": "Observed_HPI",
+        "simulation_variance_applies_to": [
+          "SS_observed"
+        ]
+      }
+    },
+    "ARIMA_Incumbent": {
+      "model_id": "ARIMA_Incumbent",
+      "parameters": {
+        "x1": 0.004594876409767447,
+        "ma.L1": -0.501592776492112,
+        "sigma2": 0.0016183675186208504
+      },
+      "parameter_SE": {
+        "x1": 0.002407847201772159,
+        "ma.L1": 0.12021895912925969,
+        "sigma2": 0.00032208113532482095
+      },
+      "identification": "Conditional_Stationary_ARMA",
+      "n_calendar": 68,
+      "n_observed": 61,
+      "missing_months": [
+        "2021-06",
+        "2021-07",
+        "2021-08",
+        "2021-09",
+        "2021-10",
+        "2023-04",
+        "2023-10"
+      ],
+      "scenarios": [
+        "ARIMA_Incumbent_observed_proxy"
+      ],
+      "primary": true,
+      "engine": "Gaussian_state_space",
+      "fitting_API": "ARIMA",
+      "order": "(0, 1, 1)",
+      "trend_setting": "t",
+      "simulation": {
+        "origin_log_hpi": 4.681520599057837,
+        "initial_predicted_mean": [
+          4.36906900319365,
+          -0.005275164572108115,
+          0.0
+        ],
+        "initial_predicted_covariance": [
+          [
+            2.168404344971009e-19,
+            -9.062996652162814e-20,
+            0.0
+          ],
+          [
+            -9.062996652162814e-20,
+            0.0016377910962530105,
+            -0.0008117614570496821
+          ],
+          [
+            0.0,
+            -0.0008117614570496821,
+            0.00040717368309083237
+          ]
+        ],
+        "design": [
+          [
+            1.0,
+            1.0,
+            0.0
+          ]
+        ],
+        "transition": [
+          [
+            1.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "selection": [
+          [
+            0.0
+          ],
+          [
+            1.0
+          ],
+          [
+            -0.501592776492112
+          ]
+        ],
+        "state_covariance": [
+          [
+            0.0016183675186208504
+          ]
+        ],
+        "observation_covariance": [
+          [
+            0.0
+          ]
+        ],
+        "future_observation_intercepts": [
+          0.31704647227395377,
+          0.3216413486837212,
+          0.3262362250934886,
+          0.330831101503256,
+          0.3354259779130234,
+          0.34002085432279083,
+          0.34461573073255825,
+          0.34921060714232566,
+          0.35380548355209307,
+          0.3584003599618605,
+          0.3629952363716279,
+          0.3675901127813953,
+          0.3721849891911627,
+          0.37677986560093013,
+          0.38137474201069754,
+          0.38596961842046495,
+          0.39056449483023237,
+          0.3951593712399998,
+          0.3997542476497672,
+          0.4043491240595346,
+          0.408944000469302,
+          0.41353887687906943,
+          0.41813375328883684,
+          0.42272862969860425,
+          0.42732350610837166,
+          0.4319183825181391,
+          0.4365132589279065,
+          0.4411081353376739,
+          0.4457030117474413,
+          0.4502978881572087,
+          0.45489276456697614,
+          0.45948764097674355,
+          0.46408251738651096
+        ],
+        "future_state_intercepts": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ]
+      },
+      "saved_forecast": {
+        "log_mean": [
+          4.680840310895496,
+          4.685435187305264,
+          4.690030063715031,
+          4.694624940124799,
+          4.699219816534566,
+          4.703814692944333,
+          4.7084095693541,
+          4.713004445763868,
+          4.717599322173635,
+          4.722194198583403,
+          4.726789074993171,
+          4.731383951402938,
+          4.735978827812706,
+          4.740573704222473,
+          4.745168580632241,
+          4.749763457042008,
+          4.754358333451775,
+          4.758953209861542,
+          4.76354808627131,
+          4.768142962681077,
+          4.772737839090845,
+          4.777332715500613,
+          4.78192759191038,
+          4.786522468320148,
+          4.791117344729915,
+          4.795712221139683,
+          4.80030709754945,
+          4.804901973959217,
+          4.809496850368984,
+          4.814091726778752,
+          4.818686603188519,
+          4.823281479598287,
+          4.827876356008054
+        ],
+        "log_variance": [
+          0.001637791096253,
+          0.0020398093838653,
+          0.0024418276714776,
+          0.0028438459590899,
+          0.0032458642467022,
+          0.0036478825343146,
+          0.0040499008219269,
+          0.0044519191095392,
+          0.0048539373971515,
+          0.0052559556847638,
+          0.0056579739723761,
+          0.0060599922599885,
+          0.0064620105476008,
+          0.0068640288352131,
+          0.0072660471228254,
+          0.0076680654104377,
+          0.0080700836980501,
+          0.0084721019856624,
+          0.0088741202732747,
+          0.009276138560887,
+          0.0096781568484993,
+          0.0100801751361116,
+          0.010482193423724,
+          0.0108842117113363,
+          0.0112862299989486,
+          0.0116882482865609,
+          0.0120902665741732,
+          0.0124922848617856,
+          0.0128943031493979,
+          0.0132963214370102,
+          0.0136983397246225,
+          0.0141003580122348,
+          0.0145023762998471
+        ],
+        "mean_hpi": [
+          107.9490337959929,
+          108.4679884365441,
+          108.9894379018238,
+          109.5133941854633,
+          110.0398693387514,
+          110.5688754709129,
+          111.1004247493861,
+          111.6345294001036,
+          112.1712017077724,
+          112.7104540161577,
+          113.2522987283657,
+          113.7967483071292,
+          114.3438152750951,
+          114.893512215111,
+          115.4458517705158,
+          116.0008466454297,
+          116.558509605047,
+          117.1188534759294,
+          117.681891146301,
+          118.2476355663448,
+          118.8160997485007,
+          119.3872967677645,
+          119.9612397619887,
+          120.537941932185,
+          121.1174165428277,
+          121.6996769221587,
+          122.284736462494,
+          122.8726086205322,
+          123.4633069176633,
+          124.0568449402806,
+          124.6532363400921,
+          125.2524948344354,
+          125.8546342065929
+        ],
+        "target": "Observed_HPI",
+        "simulation_variance_applies_to": [
+          "ARIMA_Incumbent_observed_proxy"
+        ]
+      }
+    }
+  },
+  "pricing_stochastic_default": "ARIMA_Incumbent_observed_proxy",
+  "handoff_version": "v2_Trend_Residual_Extension"
+}

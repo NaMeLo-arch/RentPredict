@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="RentPredict 各縣市歷史租金指數與未來情境模擬">
+  <title>租金市場趨勢｜RentPredict</title>
+  <link rel="icon" href="image/icon.webp" type="image/webp">
+  <link rel="stylesheet" href="css/market-trends.css?v=20261118-hoverpoint">
+  <link rel="stylesheet" href="css/insight-interactions.css">
+</head>
+<body class="insight-page">
+  <a class="skip-link" href="#trend-workspace">直接前往趨勢圖</a>
+
+  <header class="site-header">
+    <a class="brand" href="project.html" target="rentpredict-prediction" data-focus-prediction aria-label="返回仍保留資料的 RentPredict 租金預測分頁">
+      <img src="image/Rentlogo.png" width="64" height="64" alt="">
+      <span>RentPredict<small>TAIWAN RENTAL INTELLIGENCE</small></span>
+    </a>
+    <nav aria-label="主要導覽">
+      <a href="project.html" target="rentpredict-prediction" data-focus-prediction>物件租金預測</a>
+      <a class="active" href="market-trends.html" aria-current="page">市場趨勢</a>
+      <a href="rental-strategy.html" target="rentpredict-strategy">出租策略</a>
+    </nav>
+  </header>
+
+  <div class="ticker" role="region" aria-label="各縣市最新租金指數與年變動">
+    <span class="ticker-label">HPI 年變動</span>
+    <div class="ticker-viewport">
+      <div class="ticker-track" id="ticker-track"></div>
+    </div>
+  </div>
+
+  <main>
+    <section class="hero insight-hero">
+      <svg class="hero-art" viewBox="0 0 1200 400" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="hero-area-gradient" x1="0" x2="0" y1="0" y2="1">
+            <stop class="hero-stop-top" offset="0%"></stop>
+            <stop class="hero-stop-bottom" offset="100%"></stop>
+          </linearGradient>
+        </defs>
+        <path class="hero-area" d="M0,340 C90,334 150,318 230,322 S360,292 440,286 S560,268 640,236 S760,222 840,190 S980,160 1060,128 S1120,104 1140,98 L1140,400 L0,400 Z"></path>
+        <path class="hero-line" d="M0,340 C90,334 150,318 230,322 S360,292 440,286 S560,268 640,236 S760,222 840,190 S980,160 1060,128 S1120,104 1140,98"></path>
+        <path class="hero-forecast" d="M1140,98 L1200,80"></path>
+      </svg>
+      <span class="hero-pulse" aria-hidden="true"></span>
+
+      <div class="hero-inner">
+        <div class="hero-text">
+          <p class="eyebrow"><span class="live-dot" aria-hidden="true"></span>市場趨勢<span class="eyebrow-sub">Hedonic HPI × 城市動態模型</span></p>
+          <h1>縣市租金指數與<br><em>未來模擬結果</em></h1>
+          <p class="hero-copy">19 城品質調整租金指數，搭配各城動態模型的條件成長情境。歷史基期 2022-12＝100；模擬起點 2023-12。</p>
+        </div>
+
+        <div class="controls" aria-label="市場趨勢篩選條件">
+          <p class="controls-title">查詢條件</p>
+          <label>
+            <span>選擇縣市</span>
+            <select id="city-select" name="city"></select>
+          </label>
+          <label>
+            <span>從 2023-12 起算</span>
+            <select id="horizon-select" name="months">
+              <option value="6">6 個月｜2024-06</option>
+              <option value="12" selected>1 年｜2024-12</option>
+              <option value="24">2 年｜2025-12</option>
+              <option value="36">3 年｜2026-12・長期外推</option>
+              <option value="48">4 年｜2027-12・長期外推</option>
+              <option value="60">5 年｜2028-12・長期外推</option>
+            </select>
+          </label>
+          <p class="query-feedback" id="trend-query-feedback" role="status" aria-live="polite">準備載入資料</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="workspace" id="trend-workspace" aria-label="租金趨勢查詢區">
+      <div id="data-status" class="visually-hidden" role="status" hidden>資料載入中</div>
+
+      <div class="summary-grid" aria-label="趨勢摘要">
+        <article class="kpi-primary">
+          <span>最新正式租金指數</span>
+          <strong id="latest-index">—</strong>
+          <small id="latest-month">資料截止 —</small>
+          <svg class="kpi-spark" id="latest-sparkline" aria-hidden="true"></svg>
+        </article>
+        <article>
+          <span id="forecast-label">12 個月累計期望成長</span>
+          <strong id="forecast-index">—</strong>
+          <small id="forecast-change">自 2023-12 起算</small>
+        </article>
+        <article>
+          <span>期末模擬分位區間（2.5–97.5%）</span>
+          <strong id="forecast-range">-</strong>
+          <div class="kpi-range" id="kpi-range" aria-hidden="true"><i class="kpi-range-latest"></i><i class="kpi-range-mean"></i></div>
+          <small class="kpi-range-key"><i class="key-latest"></i>起點 0%<i class="key-mean"></i>期望成長</small>
+        </article>
+        <article>
+          <span>最新正式月份樣本</span>
+          <strong id="sample-count">-</strong>
+          <small>591 刊登租金入模樣本；非成交筆數</small>
+        </article>
+      </div>
+
+      <section class="chart-card" aria-labelledby="chart-title">
+        <div class="chart-header">
+          <div>
+            <p class="chart-caption" id="chart-location">—</p>
+            <h3 id="chart-title">歷史租金指數與模擬接續情境</h3>
+          </div>
+          <div class="chart-actions">
+            <div class="legend" aria-label="圖例">
+              <span><i class="history-line"></i>歷史指數</span>
+              <span><i class="forecast-line"></i>期望情境指數</span>
+              <span><i class="simulation-mean-line"></i>模擬平均指數</span>
+              <span><i class="forecast-band"></i>P2.5–P97.5 分位帶</span>
+            </div>
+          </div>
+        </div>
+        <div class="chart-wrap" id="chart-wrap" aria-live="polite">
+          <svg id="trend-chart" role="img" aria-describedby="chart-svg-desc"></svg>
+          <div class="chart-tooltip" id="chart-tooltip" aria-hidden="true" hidden></div>
+        </div>
+        <p class="chart-note">模擬接續指數＝2023-12 歷史指數 ×（1＋累計成長百分比 ÷ 100）。共用月份與指數座標；歷史缺月保留斷線。分位帶為條件模擬範圍。</p>
+        <p class="scenario-note" id="model-applicability"></p>
+        <section class="insight-explorer trend-explorer" id="trend-explorer" aria-labelledby="trend-explorer-title" hidden>
+          <div class="explorer-heading">
+            <div><h4 id="trend-explorer-title">沿著月份看趨勢</h4><p>拖曳檢視歷史與模擬月份；播放會依序展開既有的模擬結果。</p></div>
+            <button type="button" class="explorer-button" id="trend-play" aria-pressed="false" disabled>播放模擬</button>
+          </div>
+          <label class="explorer-slider-label" for="trend-month"><span>檢視月份</span><output id="trend-month-value" for="trend-month" aria-live="off">—</output></label>
+          <input type="range" class="explorer-range" id="trend-month" min="0" max="0" step="1" value="0" disabled>
+          <div class="explorer-scale"><span id="trend-explorer-min">—</span><span id="trend-explorer-max">—</span></div>
+          <dl class="explorer-values">
+            <div><dt>資料類型</dt><dd id="trend-selected-type">—</dd></div>
+            <div><dt id="trend-selected-index-label">歷史指數</dt><dd id="trend-selected-index">—</dd></div>
+            <div><dt>模擬平均指數</dt><dd id="trend-selected-mean">—</dd></div>
+            <div><dt>指數分位區間（P2.5–P97.5）</dt><dd id="trend-selected-range">—</dd></div>
+          </dl>
+          <span class="visually-hidden" id="trend-explorer-announcement" role="status" aria-live="polite"></span>
+        </section>
+      </section>
+
+      <section class="ols-card" aria-labelledby="ols-title">
+        <div class="ols-heading">
+          <div><p>Hedonic OLS</p><h3 id="ols-title">租金係數解讀</h3></div>
+          <span id="ols-city">—</span>
+        </div>
+        <p class="ols-intro">固定其他房屋條件與月份，顯示正式 E2-B1 加法模型的條件關聯，並列 HC3 95% 信賴區間。使用 <code>100 × (e<sup>β</sup> − 1)</code> 轉為百分比。</p>
+        <div class="ols-grid" id="ols-effects"></div>
+        <details class="supplemental-disclosure">
+          <summary>建築 × 樓層：相對同類一樓的條件效果</summary>
+          <div class="table-controls">
+            <label>規格<select id="floor-model"><option value="Additive">正式加法模型</option><option value="Candidate_Interaction">候選交互作用（規格比較）</option></select></label>
+            <label>建築類型<select id="floor-building"><option>公寓</option><option>透天</option><option>電梯大樓</option></select></label>
+          </div>
+          <p class="ols-note">候選規格僅作敏感度比較，不取代正式指數。條件效果由主效果與交互項合計；樣本支持偏少及無法估計的格子保留標記。</p>
+          <div class="table-scroll"><table>
+            <caption class="visually-hidden">E2-B1 同類一樓條件效果，含 HC3 信賴區間與樣本支持</caption>
+            <thead><tr><th scope="col">所在樓層</th><th scope="col">差異 %</th><th scope="col">HC3 95% CI</th><th scope="col">樣本／一樓</th><th scope="col">支持</th></tr></thead>
+            <tbody id="floor-table-body"></tbody>
+          </table></div>
+        </details>
+
+      </section>
+
+      <section class="output-grid" aria-label="模型數值輸出">
+        <details class="output-card output-disclosure parameter-output">
+          <summary class="output-heading">
+            <div><p>City Model</p><h3>模型與適用範圍</h3></div>
+            <span id="parameter-city">—</span>
+          </summary>
+          <div class="output-disclosure-body">
+            <table>
+              <tbody id="model-metadata"></tbody>
+            </table>
+          </div>
+        </details>
+
+        <details class="output-card output-disclosure forecast-output">
+          <summary class="output-heading">
+            <div><p>Conditional Growth</p><h3>逐月累計成長</h3></div>
+            <span id="forecast-row-count">—</span>
+          </summary>
+          <div class="output-disclosure-body">
+            <p class="ols-note">各月皆相對 2023-12 起點；20,000 條路徑的月別邊際分位數，不是完整路徑的同時信賴帶。＊表示超出原 h33 的長期外推。</p>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">月份</th>
+                    <th scope="col">期望成長 %</th>
+                    <th scope="col">模擬平均 %</th>
+                    <th scope="col">P2.5 %</th>
+                    <th scope="col">P97.5 %</th>
+                  </tr>
+                </thead>
+                <tbody id="forecast-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <section class="output-card annual-output" aria-labelledby="annual-title">
+        <div class="output-heading"><div><p>1–5 Year Growth</p><h3 id="annual-title">1–5 年累計成長</h3></div><span>起點 2023-12</span></div>
+        <p class="ols-note">表中年數從研究起點計算，非從今天起算。h34 起為原 h33 匯出範圍以外的長期外推。</p>
+        <div class="table-scroll"><table>
+          <caption class="visually-hidden">1–5 年累計期望成長、模擬中位數與分位區間</caption>
+          <thead><tr><th scope="col">期距／目標月</th><th scope="col">期望成長</th><th scope="col">模擬中位數</th><th scope="col">P2.5–P97.5</th><th scope="col">適用提醒</th></tr></thead>
+          <tbody id="annual-table-body"></tbody>
+        </table></div>
+      </section>
+      <details class="output-card output-disclosure holdout-output">
+        <summary class="output-heading"><div><p>Supplemental Observations</p><h3>時間外補充觀測</h3></div><span>未納入模型重估</span></summary>
+        <div class="output-disclosure-body">
+          <label class="holdout-control">樣本情境<select id="holdout-scenario"><option value="A">A｜樣本情境</option><option value="B">B｜樣本情境</option><option value="C">C｜樣本情境</option></select></label>
+          <p class="ols-note">固定 E2-B1 品質係數。2024 Q1 為補充觀測，2026-09 為單月探索樣本；各情境的樣本口徑不同，不能直接接成正式歷史指數。</p>
+          <div class="table-scroll"><table>
+            <caption class="visually-hidden">補充觀測指數、樣本數與家具未知比例</caption>
+            <thead><tr><th scope="col">月份</th><th scope="col">HPI</th><th scope="col">樣本數</th><th scope="col">家具未知比例</th><th scope="col">用途</th></tr></thead>
+            <tbody id="holdout-table-body"></tbody>
+          </table></div>
+        </div>
+      </details>
+      <p class="output-note" id="method-message">正在讀取 Python 匯出資料。</p>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <p><strong>RentPredict</strong>基期 2022-12＝100・E2-B1 條件成長情境・未整合參數估計誤差。</p>
+      <a href="project.html" target="rentpredict-prediction" data-focus-prediction>回到原物件預測分頁 →</a>
+    </div>
+  </footer>
+  <script src="js/common/page-navigation.js"></script>
+  <script src="js/common/visual-utils.js"></script>
+  <script src="js/common/insight-interactions.js"></script>
+  <script src="js/common/insight-easter-eggs.js"></script>
+  <script src="js/market-trends/trend-explorer.js?v=20261118-unified"></script>
+  <script src="js/market-trends/market-trends.js?v=20261118-hoverpoint"></script>
+</body>
+</html>

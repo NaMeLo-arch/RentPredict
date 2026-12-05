@@ -1,0 +1,23 @@
+{
+  "hazard_version": "v16-confirmed-relist-within-property-elasticity",
+  "runtime_inputs": [
+    "city_code",
+    "point_rent_2023 (ML point prediction)",
+    "lower_rent_2023",
+    "upper_rent_2023",
+    "display_scale_factor (CPI2026 / 2023, optional)"
+  ],
+  "confirmed_daily_intensity": "lambda0_<scenario> (already calibrated) * G(asking/F_t)",
+  "never_multiply_calibration_twice": true,
+  "f0_policy": "F0 drawn once per replication from the classmate ML output: point = median, CRQR lower/upper = 5%/95% quantiles (two-piece log-normal, truncated at ±1.96 sd); triangular / point = sensitivity",
+  "expiry_action": "relist: restart listing-day clock every 33 days; keep vacancy clock, F0 and GBM",
+  "unknown_event_action": "never a rental",
+  "out_of_support": "initial price support restricts the economic search; rent-level exits are failures (never clipped)",
+  "decision_layer": {
+    "report_exact_argmax": true,
+    "report_99pct_revenue_plateau": true,
+    "report_one_standard_error_set": true,
+    "preferred_point_within_plateau": "lowest_p",
+    "boundary_candidate_is_formal_recommendation": false
+  }
+}

@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="使用 V16.3 Hazard 與 E2-B1 城市市場模型，比較開價的出租機率、空屋日數與年化收益。">
+  <title>出租策略模擬｜RentPredict</title>
+  <link rel="icon" href="image/Rentlogo.png">
+  <link rel="stylesheet" href="css/market-trends.css">
+  <link rel="stylesheet" href="css/rental-strategy.css?v=20261118-notes">
+  <link rel="stylesheet" href="css/insight-interactions.css">
+  <!-- 歷史主題保留於 css/rental-strategy-theme.css，目前不載入。 -->
+</head>
+<body class="insight-page">
+  <a class="skip-link" href="#strategy-workspace">直接前往模擬結果</a>
+
+  <header class="site-header">
+    <a class="brand" href="project.html" target="rentpredict-prediction" data-focus-prediction aria-label="返回仍保留資料的 RentPredict 租金預測分頁">
+      <img src="image/Rentlogo.png" width="58" height="58" alt="">
+      <span>RentPredict<small>TAIWAN RENTAL INTELLIGENCE</small></span>
+    </a>
+    <nav aria-label="主要導覽">
+      <a href="project.html" target="rentpredict-prediction" data-focus-prediction>物件租金預測</a>
+      <a href="market-trends.html" target="rentpredict-market">市場趨勢</a>
+      <a class="active" href="rental-strategy.html" aria-current="page">出租策略</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero strategy-hero insight-hero">
+      <svg class="hero-art" viewBox="0 0 1200 400" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="hero-area-gradient" x1="0" x2="0" y1="0" y2="1">
+            <stop class="hero-stop-top" offset="0%"></stop>
+            <stop class="hero-stop-bottom" offset="100%"></stop>
+          </linearGradient>
+        </defs>
+        <rect class="hero-plateau" x="700" y="0" width="260" height="400"></rect>
+        <path class="hero-plateau-bound" d="M700,0 L700,400 M960,0 L960,400"></path>
+        <path class="hero-area" d="M0,360 C200,330 420,170 640,120 S860,100 940,118 S1120,230 1200,300 L1200,400 L0,400 Z"></path>
+        <path class="hero-line" d="M0,360 C200,330 420,170 640,120 S860,100 940,118 S1120,230 1200,300"></path>
+      </svg>
+      <span class="hero-pulse" aria-hidden="true"></span>
+
+      <div class="hero-inner">
+        <div class="hero-text">
+          <p class="eyebrow"><span class="live-dot" aria-hidden="true"></span>出租策略<span class="eyebrow-sub">V16.3 Final Hazard Simulation</span></p>
+          <h1>出租策略與<br><em>風險模擬</em></h1>
+          <p class="hero-copy">在合理租金預測與縣市市場路徑之上，比較不同開價的出租機率、空屋時間與收益表現。</p>
+        </div>
+
+        <section class="controls simulation-settings" aria-label="模擬規模設定">
+          <p class="controls-title">模擬設定</p>
+          <label for="simulation-mode-select">
+            <span>模擬規模</span>
+            <select id="simulation-mode-select">
+              <option value="quick">快速｜750 個週期</option>
+              <option value="web" selected>網頁｜2,000 個週期（預設）</option>
+              <option value="report">報告｜10,000 個週期</option>
+            </select>
+          </label>
+          <p id="simulation-mode-note">新版預設：400 次重複、每次 5 個週期，共 2,000 個模擬週期；另含價格彈性敏感度分析。</p>
+          <button id="run-simulation-button" type="button">讀取／執行模擬</button>
+        </section>
+      </div>
+    </section>
+
+    <section class="workspace strategy-workspace" id="strategy-workspace" aria-label="出租策略模擬結果">
+      <section class="strategy-state" id="strategy-state" role="status" aria-live="polite">
+        <span class="strategy-state-spinner" aria-hidden="true"></span>
+        <div>
+          <p id="strategy-state-kicker">QUICK SIMULATION</p>
+          <h2 id="strategy-state-title">正在模擬這筆物件</h2>
+          <span id="strategy-state-message">後端正在比較不同開價的出租機率、空屋時間與年化收益。</span>
+        </div>
+        <a id="strategy-state-action" href="project.html" target="rentpredict-prediction" data-focus-prediction>回到物件租金預測</a>
+      </section>
+
+      <div id="strategy-results" hidden>
+      <section class="strategy-summary" aria-label="策略摘要">
+        <article class="summary-prediction">
+          <span>模型合理租金</span>
+          <strong id="prediction-point">—</strong>
+          <small id="prediction-range">預測區間 —</small>
+        </article>
+        <article class="summary-recommendation">
+          <span id="asking-rent-label">收益最高建議開價</span>
+          <strong id="recommended-rent">—</strong>
+          <small id="recommended-multiplier">倍率 —</small>
+        </article>
+        <article class="summary-success">
+          <span id="success-probability-label">730天內出租成功率</span>
+          <strong id="confirmed-probability">—</strong>
+          <small id="failure-probability">730天內未出租 —</small>
+          <svg class="kpi-gauge" viewBox="0 0 44 44" aria-hidden="true">
+            <circle class="gauge-track" cx="22" cy="22" r="18" pathLength="100"></circle>
+            <circle class="gauge-value" id="success-gauge" cx="22" cy="22" r="18" pathLength="100"></circle>
+          </svg>
+        </article>
+      </section>
+
+      <details class="strategy-metric-details">
+        <summary>
+          <span>查看出租與收益詳細資訊</span>
+          <small>730日空屋風險與年化收益</small>
+        </summary>
+        <div class="strategy-detail-grid">
+          <article class="summary-vacancy">
+            <span>空屋日數（中位數）</span>
+            <strong id="vacancy-days">—</strong>
+            <small id="vacancy-days-note">最長模擬 730 天</small>
+          </article>
+          <article class="summary-revenue">
+            <span>模擬年化收益</span>
+            <strong id="annualized-revenue">—</strong>
+            <small id="annualized-revenue-note">綜合成功出租與未出租模擬，依總收益及總經過時間換算，並非保證收益。</small>
+          </article>
+        </div>
+      </details>
+
+      <section class="insight-explorer" id="strategy-explorer" aria-labelledby="strategy-explorer-title" hidden>
+        <div class="explorer-heading">
+          <div><h2 id="strategy-explorer-title">試試不同開價</h2><p>使用本次模擬結果，看看租金、出租機率與空屋時間如何變化。</p></div>
+          <button type="button" class="explorer-button" id="strategy-explorer-reset">回到收益最高點</button>
+        </div>
+        <label class="explorer-slider-label" for="strategy-multiplier"><span>開價倍率</span><output id="strategy-multiplier-value" for="strategy-multiplier" aria-live="off">—</output></label>
+        <input class="explorer-range" id="strategy-multiplier" type="range" min="0" max="0" step="1" value="0" disabled>
+        <div class="explorer-scale"><span id="strategy-explorer-min">—</span><span id="strategy-explorer-max">—</span></div>
+        <dl class="explorer-values">
+          <div><dt>目前檢視開價</dt><dd id="explorer-asking-rent">—</dd></div>
+          <div><dt id="explorer-probability-label">730天內出租成功率</dt><dd id="explorer-success">—</dd></div>
+          <div><dt id="explorer-vacancy-label">空屋日數（中位數）</dt><dd id="explorer-vacancy">—</dd></div>
+          <div><dt>模擬年化收益</dt><dd id="explorer-revenue">—</dd></div>
+        </dl>
+        <span class="visually-hidden" id="strategy-explorer-announcement" role="status" aria-live="polite"></span>
+      </section>
+
+      <section class="decision-card" aria-labelledby="decision-title">
+        <div class="section-heading">
+          <div><p>Revenue Decision</p><h2 id="decision-title">合理租金與收益最高點</h2></div>
+          <span id="plateau-range">99% 收益平臺 —</span>
+        </div>
+        <div class="decision-comparison">
+          <article class="exact-decision">
+            <span>以模型合理租金開價（p = 1）</span>
+            <strong id="exact-rent">—</strong>
+            <small id="exact-detail">—</small>
+          </article>
+          <div class="decision-arrow" aria-hidden="true">→</div>
+          <article class="preferred-decision">
+            <span>模擬收益最高點</span>
+            <strong id="preferred-rent">—</strong>
+            <small id="preferred-detail">—</small>
+          </article>
+        </div>
+        <div class="plateau-ruler" id="plateau-ruler" aria-hidden="true">
+          <div class="plateau-track">
+            <i class="plateau-band"></i>
+            <i class="plateau-marker exact" data-label="合理租金"></i>
+            <i class="plateau-marker preferred" data-label="收益最高點"></i>
+          </div>
+          <div class="plateau-scale"><span id="plateau-min-p">—</span><span>開價倍率 p ・ 橘色區段為 99% 收益平臺</span><span id="plateau-max-p">—</span></div>
+        </div>
+        <p class="recommendation-reason" id="recommendation-reason" role="status"></p>
+        <ul id="strategy-warnings" class="strategy-warnings" hidden></ul>
+      </section>
+
+      <section class="strategy-charts" aria-label="策略比較圖表">
+        <article class="strategy-chart-card revenue-card">
+          <div class="chart-title-row">
+            <div><p>Revenue Curve</p><h2>開價倍率與年化收益</h2></div>
+            <div class="compact-legend"><span><i class="line revenue"></i>收益</span><span><i class="dot exact"></i>合理租金</span><span><i class="dot preferred"></i>收益最高點</span></div>
+          </div>
+          <svg id="revenue-chart" class="strategy-chart" role="img" aria-label="不同開價倍率的年化收益曲線"></svg>
+        </article>
+
+        <article class="strategy-chart-card probability-card">
+          <div class="chart-title-row">
+            <div><p>Rental Outcome</p><h2>730天內出租成功與未出租機率</h2></div>
+            <div class="compact-legend"><span><i class="line confirmed"></i>成功出租</span><span><i class="line failed"></i>未出租</span></div>
+          </div>
+          <svg id="probability-chart" class="strategy-chart" role="img" aria-label="不同開價倍率在730天內的出租成功與未出租機率"></svg>
+        </article>
+
+        <article class="strategy-chart-card vacancy-card">
+          <div class="chart-title-row">
+            <div><p>Vacancy Risk</p><h2>開價倍率與空屋日數中位數</h2></div>
+            <div class="compact-legend"><span><i class="line vacancy"></i>空屋日數中位數</span></div>
+          </div>
+          <svg id="vacancy-chart" class="strategy-chart" role="img" aria-label="不同開價倍率的空屋日數中位數"></svg>
+        </article>
+      </section>
+
+      <div class="strategy-footer-actions">
+        <a href="project.html" target="rentpredict-prediction" data-focus-prediction>← 回到原物件預測分頁</a>
+        <a id="market-trend-link" href="market-trends.html" target="rentpredict-market">查看該縣市市場趨勢 ↗</a>
+      </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <p><strong>RentPredict</strong>V16.3 Hazard strategy simulator・模型結果為決策參考，不構成收益保證。</p>
+      <a href="project.html" target="rentpredict-prediction" data-focus-prediction>回到原物件預測分頁 →</a>
+    </div>
+  </footer>
+
+  <script src="js/common/page-navigation.js"></script>
+  <script src="js/common/visual-utils.js"></script>
+  <script src="js/common/insight-interactions.js"></script>
+  <script src="js/common/insight-easter-eggs.js"></script>
+  <script src="js/rental-strategy/strategy-explorer.js?v=20261118-final"></script>
+  <script src="js/rental-strategy/rental-strategy.js?v=20261118-notes"></script>
+</body>
+</html>

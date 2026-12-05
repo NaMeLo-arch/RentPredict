@@ -1,0 +1,31 @@
+{
+  "hazard_version": "v15-stabilized-demand-scale",
+  "runtime_inputs": [
+    "city_code",
+    "F",
+    "asking_rent",
+    "calendar_month",
+    "listing_day"
+  ],
+  "reference_uncertainty_inputs_for_simulator_only": [
+    "L",
+    "U"
+  ],
+  "hazard_transform": "p=asking/F; zD=log(p)/city_rent_side_scale from city_rent_demand_scale_v15.csv",
+  "confirmed_daily_intensity": "calibrated_baseline_zD0_intensity * G(zD,F)",
+  "temporal_calibration_policy": "latest_complete_month",
+  "temporal_calibration_multiplier": 0.7612278744677713,
+  "baseline_file_note": "confirmed_daily_intensity_at_z0 is already calibrated; never multiply c_recent twice",
+  "f0_simulation_policy": "draw triangular(L,F,U) once per replication, not once per cycle",
+  "f0_hazard_separation": "L/U do not scale zD; only the sampled/reference F enters p=asking/F",
+  "unknown_event_action": "separate censor/exit scenario; never count as rental without external label",
+  "expiry_action": "continue same vacancy spell; preserve F/CRQR/GBM/vacancy clock",
+  "out_of_support": "reject; do not clip or extrapolate",
+  "decision_layer_required": {
+    "report_exact_argmax": true,
+    "report_99pct_revenue_plateau": true,
+    "report_one_standard_error_set": true,
+    "preferred_point_within_plateau": "lowest_p",
+    "boundary_candidate_is_formal_recommendation": false
+  }
+}

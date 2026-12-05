@@ -1,0 +1,227 @@
+/* 目前分析頁的共用互動層；不依賴歷史 theme。 */
+.insight-page button:active:not(:disabled) { transform: translateY(1px) scale(.985); }
+.insight-page button:focus-visible { outline: 2px solid var(--blue-500); outline-offset: 4px; }
+.insight-page .insight-complete::before { content: "✓"; margin-right: 7px; }
+.insight-page button[aria-busy="true"] { cursor: progress; }
+.insight-page .query-feedback { margin: 0; min-height: 1.5em; color: var(--muted); font-size: .8rem; }
+.insight-page .controls .query-feedback { grid-column: 1 / -1; }
+.insight-page .query-feedback[data-state="success"] { color: #087b65; }
+.insight-page .query-feedback[data-state="error"] { color: #b7362c; }
+
+.insight-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  contain: paint;
+}
+.insight-hero.has-insight-scene:not(.strategy-hero) .hero-art,
+.insight-hero.has-insight-scene:not(.strategy-hero) .hero-pulse { display: none; } /* 趨勢頁改用城市；策略頁保留原本曲線。 */
+.insight-cityscape {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.insight-cityscape path,
+.insight-cityscape polyline,
+.insight-cityscape circle { vector-effect: non-scaling-stroke; }
+.insight-city-buildings { stroke: #91b6ee; stroke-width: 1.15; fill: rgba(53, 91, 153, .07); }
+.insight-city-windows { stroke-width: .8; fill: none; opacity: .55; transition: opacity .8s ease; }
+.insight-city-window {
+  fill: #f4c17f;
+  fill-opacity: .18;
+  transition: fill-opacity .8s ease, stroke .8s ease;
+  animation: insight-window-glow 24s ease-in-out infinite;
+}
+.insight-city-window:nth-child(2n) { animation-delay: -8s; animation-duration: 29s; }
+.insight-city-window:nth-child(3n) { animation-delay: -17s; animation-duration: 32s; }
+.insight-city-window:nth-child(5n) { animation-delay: -22s; animation-duration: 27s; }
+.is-neighborhood-awake .insight-city-windows { opacity: .9; }
+.is-neighborhood-awake .insight-city-window { animation: none; fill-opacity: .85; stroke: #f4c17f; }
+@keyframes insight-window-glow {
+  0%, 20%, 80%, 100% { fill-opacity: .08; }
+  40%, 60% { fill-opacity: .8; }
+}
+.insight-city-roof { fill: rgba(148, 184, 240, .06); }
+.insight-city-house { stroke: #e7b77c; fill: rgba(240, 161, 58, .035); }
+.insight-market-grid { fill: none; stroke: #7ba5e4; stroke-width: .7; opacity: .19; }
+.insight-market-trace { fill: none; stroke: #91b4ff; stroke-width: 1.5; opacity: .48; }
+.insight-market-trace.is-secondary { stroke: #74b9cc; stroke-width: 1; opacity: .22; }
+.insight-market-signal {
+  fill: none;
+  stroke: #f4bc75;
+  stroke-width: 2;
+  stroke-dasharray: 18 1050;
+  animation: insight-signal-flow 24s linear infinite;
+}
+.insight-softlight {
+  position: absolute;
+  width: 58%;
+  height: 130%;
+  border-radius: 50%;
+  animation: insight-light-drift 26s ease-in-out infinite alternate;
+  will-change: transform;
+}
+.insight-softlight--blue {
+  left: 23%;
+  top: -40%;
+  background: radial-gradient(ellipse, rgba(88, 142, 248, .27), transparent 67%);
+}
+.insight-softlight--amber {
+  left: 40%;
+  top: 5%;
+  width: 45%;
+  background: radial-gradient(ellipse, rgba(240, 161, 58, .19), transparent 65%);
+  animation-duration: 32s;
+  animation-direction: alternate-reverse;
+}
+.motion-paused .insight-softlight,
+.motion-paused .insight-market-signal,
+.motion-paused .insight-city-window { animation-play-state: paused; }
+@keyframes insight-light-drift { to { transform: translate(7%, 5%) scale(1.08); } }
+@keyframes insight-signal-flow { to { stroke-dashoffset: -1068; } }
+.insight-form-scene {
+  background-image:
+    radial-gradient(ellipse at 100% 0%, rgba(240,161,58,.06), transparent 48%),
+    linear-gradient(rgba(61,109,242,.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(61,109,242,.035) 1px, transparent 1px);
+  background-size: auto, 48px 48px, 48px 48px;
+}
+
+/* 卡片上緣的小貓：真正的按鈕，不在 aria-hidden 的背景內，也不覆蓋表單。 */
+.insight-hero .controls.has-insight-cat { position: relative; }
+.insight-cat {
+  position: absolute;
+  top: -53px;
+  right: 24px;
+  width: 80px;
+  height: 64px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: #c0d1ef;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.insight-cat > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.insight-cat-line { fill: var(--navy-800); stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.insight-cat-tail { fill: none; transform-origin: 72px 65px; }
+.insight-cat-eye { fill: none; transform-box: fill-box; transform-origin: center; animation: insight-cat-blink 13s ease-in-out infinite; }
+.insight-cat-happy { display: none; fill: none; }
+.insight-cat-whiskers { fill: none; opacity: .6; stroke-width: 1; }
+.insight-cat-nose { fill: #f4bc75; stroke: none; }
+.insight-cat:hover,
+.insight-cat:focus-visible,
+.insight-cat.is-petting { color: #f4c17f; }
+.insight-cat:is(:hover, :focus-visible, .is-petting) .insight-cat-eye { visibility: hidden; }
+.insight-cat:is(:hover, :focus-visible, .is-petting) .insight-cat-happy { display: block; }
+.insight-page .insight-cat:active { transform: none; }
+.insight-cat-hand {
+  position: absolute;
+  top: -10px;
+  left: 13px;
+  font-size: 25px;
+  line-height: 1;
+  opacity: 0;
+  pointer-events: none;
+}
+.insight-cat-hearts { fill: #f4bc75; stroke: none; opacity: 0; transform-origin: 77px 14px; }
+.insight-cat.is-petting .insight-cat-hand { animation: insight-cat-pat 1.6s ease both; }
+.insight-cat.is-petting .insight-cat-hearts { animation: insight-cat-love 1.6s ease both; }
+.insight-cat.is-petting .insight-cat-tail { animation: insight-cat-tail 1.6s ease both; }
+.insight-motion-paused .insight-cat-eye,
+.insight-motion-paused .insight-cat.is-petting * { animation-play-state: paused; }
+@keyframes insight-cat-blink {
+  0%, 91%, 96%, 100% { transform: scaleY(1); }
+  94% { transform: scaleY(.08); }
+}
+@keyframes insight-cat-pat {
+  0%, 100% { opacity: 0; transform: translate(-8px, -8px) rotate(-12deg); }
+  20%, 75% { opacity: 1; }
+  35%, 65% { transform: translate(9px, 7px) rotate(6deg); }
+  50%, 80% { transform: translate(0, 1px) rotate(-6deg); }
+}
+@keyframes insight-cat-love {
+  0% { opacity: 0; transform: translateY(8px) scale(.6); }
+  25%, 65% { opacity: .9; }
+  100% { opacity: 0; transform: translateY(-18px) scale(1.05); }
+}
+@keyframes insight-cat-tail {
+  0%, 100% { transform: rotate(0); }
+  25%, 65% { transform: rotate(-12deg); }
+  45%, 85% { transform: rotate(7deg); }
+}
+
+.insight-explorer {
+  margin: 22px 0;
+  padding: 22px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  color: var(--ink);
+  background: linear-gradient(130deg, #f2f6ff, #fff 65%);
+}
+.insight-explorer[hidden] { display: none; }
+.explorer-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+.explorer-heading h2, .explorer-heading h4 { margin: 0; color: var(--ink); font-size: 1rem; }
+.explorer-heading p { margin: 3px 0 0; color: var(--muted); font-size: .8rem; }
+.explorer-button {
+  flex: 0 0 auto;
+  min-height: 40px;
+  padding: 7px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  color: var(--navy-700);
+  background: #fff;
+  font: inherit;
+  font-size: .82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .18s ease, transform .18s ease, border-color .18s ease;
+}
+.explorer-button:hover:not(:disabled) { border-color: var(--blue-400); background: var(--blue-50); }
+.explorer-button:disabled { opacity: .5; cursor: not-allowed; }
+.explorer-button[aria-pressed="true"] { color: #fff; background: var(--navy-700); }
+.explorer-button[aria-pressed="true"]:hover:not(:disabled) { color: #fff; background: var(--navy-600); }
+.explorer-slider-label { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin-top: 18px; font-size: .82rem; }
+.explorer-slider-label output { color: var(--navy-700); font-weight: 700; font-variant-numeric: tabular-nums; }
+.explorer-range { display: block; width: 100%; min-height: 38px; margin: 2px 0 0; accent-color: var(--blue-500); cursor: pointer; }
+.explorer-range:disabled { cursor: not-allowed; }
+.explorer-scale { display: flex; justify-content: space-between; gap: 10px; color: var(--muted); font-size: .75rem; }
+.explorer-values { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 18px 0 0; }
+.explorer-values > div { min-width: 0; border-left: 2px solid var(--blue-100); padding-left: 12px; }
+.explorer-values dt { color: var(--muted); font-size: .78rem; }
+.explorer-values dd { margin: 5px 0 0; font-size: 1.1rem; color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.explorer-status { margin: 14px 0 0; color: var(--muted); font-size: .78rem; }
+.strategy-selection-layer, .trend-selection-layer { pointer-events: none; }
+.insight-selection-guide { stroke: var(--amber-700); stroke-width: 1.5; stroke-dasharray: 4 4; }
+.insight-selection-point { fill: #fff; stroke: var(--amber-700); stroke-width: 2.5; }
+.insight-selection-interval { stroke: var(--amber-500); stroke-width: 4; opacity: .55; }
+.forecast-output tbody tr.is-month-selected { background: var(--amber-100); box-shadow: inset 3px 0 var(--amber-500); }
+.trend-explorer { margin: 18px 0 0; }
+.trend-explorer .explorer-values dd { font-size: 1rem; }
+@media (max-width: 860px) {
+  .insight-hero .controls.has-insight-cat { margin-top: 32px; } /* 單欄時為探頭與撫摸動畫保留空間。 */
+}
+@media (max-width: 680px) {
+  .insight-explorer { padding: 16px; }
+  .explorer-values { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
+  .insight-cityscape { width: 1100px; left: calc(50% - 620px); opacity: .5; }
+  .insight-softlight { width: 100%; opacity: .75; }
+  .insight-softlight--blue { left: 0; }
+  .insight-softlight--amber { left: 20%; top: 35%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .insight-softlight,
+  .insight-market-signal,
+  .insight-city-window,
+  .insight-cat-eye,
+  .insight-cat.is-petting * { animation: none; will-change: auto; }
+  .insight-city-window { fill-opacity: .3; }
+  .is-neighborhood-awake .insight-city-window { fill-opacity: .85; }
+  .insight-cat.is-petting .insight-cat-hand,
+  .insight-cat.is-petting .insight-cat-hearts { opacity: 1; }
+  .insight-page button:active:not(:disabled) { transform: none; }
+}

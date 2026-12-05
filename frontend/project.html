@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="zh-tw">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>房租預測模型</title>
+    <script src="js/common/page-navigation.js"></script>
+    <link rel="icon" href="image/icon.webp" type="image/webp">
+    <link rel="stylesheet" href="css/project.css">
+    <link rel="stylesheet" href="css/daynight.css">
+    <link rel="stylesheet" href="css/map.css">
+    <link rel="stylesheet" href="css/sidebar.css">
+    <link rel="stylesheet" href="css/tab-content.css?v=20261112-life3">
+    <link rel="stylesheet" href="css/insight-interactions.css">
+    <!-- 內嵌Leaflet地圖，引用官方CSS & JS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <!-- Leaflet Geocoder 插件-->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet-control-geocoder@4.0.0/dist/Control.Geocoder.css" />
+    <script src="https://unpkg.com/leaflet-control-geocoder@4.0.0/dist/Control.Geocoder.js"></script>
+    <!-- Driver.js-->
+    <script src="https://cdn.jsdelivr.net/npm/driver.js@1.8.0/dist/driver.js.iife.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/driver.js@1.8.0/dist/driver.css"/>
+    <!-- Leaflet Routing Machine -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.css" />
+    <script src="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.js"></script>
+  </head>
+  <body>  
+    <header class="navbar">
+      <div class="logo-area">
+          <img class="logo" src="image/Rentlogo.png" width="100" height="100" alt="RentPredict">
+          <h1 class="site-title">RentPredict</h1>
+          <!-- 導覽提示 -->
+          <button id="start-guide" class="btn-help" title="導覽提示">🛈</button>
+           <ul class="nav-menu">
+              <li><a class="nav-link" href="market-trends.html" target="rentpredict-market">📈 市場趨勢</a></li>
+              <li><button id="historyBtn" type="button">🕑 歷史紀錄</button></li>
+              <li><button id="favoriteBtn" type="button">⭐ 收藏清單</button></li>
+              <li><button id="rent-distributeBtn" type="button">📊 租金分布</button></li>
+          </ul>
+          <!-- 側邊欄 -->
+          <dialog id="sidebar" aria-labelledby="historyTitle" closedby="any">
+            <div id="historyView">
+              <h2 id="historyTitle" tabindex="-1">📜 歷史紀錄</h2>
+              <div class="history-container">
+                <table id="historyTable">
+                  <thead>
+                    <tr>
+                      <th>地址</th>
+                      <th>狀態</th>
+                      <th>時間</th>
+                      <th>操作</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+              <div class="sidebar-footer" id="history-footer">
+                  <button id="clearHistoryBtn" type="button">🗑 清除全部紀錄</button>
+                  <button id="closeHistoryBtn" type="button">❌ 關閉</button>
+              </div>
+            </div>
+            <div id="favoritesView" class="sidebar-content" hidden>
+              <h2 id="favoritesTitle" tabindex="-1">⭐ 收藏清單</h2>
+              <div class="favorites-container">
+                <ul id="favoritesList">
+                  </ul>
+              </div>
+              <div class="sidebar-footer">
+                <button id="clearFavoritesBtn" type="button" class="btn-primary">🧹 清空所有收藏</button>
+                <button id="closeFavoritesBtn" type="button" class="btn-secondary">❌ 關閉</button>
+              </div>
+            </div>
+          </dialog>
+
+        <!-- 日夜模式切換 I/O 按鈕 -->
+        <input type="checkbox" id="toggleDarkMode" class="toggle-checkbox">
+        <label for="toggleDarkMode" class="toggle-label" title="日夜模式切換">
+          <span class="toggle-icon sun">☀️</span>
+          <span class="toggle-icon moon">🌙</span>
+        </label>
+      </div>
+    </header>
+
+    <form class="section-form insight-form-scene" id="section-form">
+      <section class="filter-section form-flow">
+        <p id="form-unknown-help" class="form-intro">請依序填寫四個區塊；不確定的選項可保留「未知」，系統不會強制視為有或無。</p>
+
+        <fieldset class="form-card">
+          <legend class="form-card-heading"><span class="form-step-number">1</span> 地點資訊</legend>
+          <p class="form-card-description">搜尋地址或從地圖選點，縣市與行政區會同步作為模型的地區條件。</p>
+    <section class="search-bar location-search-bar">
+      <div class="search-container">
+          <input id="addressInput" type="text" placeholder="請輸入地址的縣市名、鄉鎮名或街道名..." size="40">
+          <button id="searchBtn" type="button" title="搜尋地址">🔍搜尋</button>
+        <!-- 查看地圖按鈕 -->
+          <button id="openMapBtn" type="button" title="點擊地圖以更新座標">🗺️ 查看地圖</button>
+          <dialog id="mapModal" class="modal-common" aria-label="選擇房屋地圖座標" closedby="any">
+            <div id="map" class="map-instance"></div>
+            <div class="modal-footer">
+              <button id="confirmMapBtn" type="button">✔ 確認選擇</button>
+              <button id="clearMarkerBtn" type="button">✖ 清除標記</button>
+              <button id="closeMapBtn" type="button" autofocus>🛑 關閉</button>
+            </div>
+          </dialog>
+      </div>
+    <!-- 租金分布的地圖 -->
+        <dialog id="distributeModal" class="modal-common" aria-label="租金分布地圖" closedby="any">
+        <div id="distributeMap" class="map-instance"></div>
+        <div class="sidebar-footer">
+          <button id="closeDistributeBtn" type="button" autofocus>🛑 關閉</button>
+        </div>
+        </dialog>
+
+  </section>
+    <!-- 座標展示 -->
+    <div class="coordinateContainer">
+      <label for="coordinateDisplay">當前物件經緯度</label>
+      <input id="coordinateDisplay" type="text" placeholder="尚未載入經緯度..." title="例如：24.265944, 120.532944 或 24°15'57.4&quot;N 120°31'58.6&quot;E">
+      <button id="resetCoordinateBtn" type="button" title="重置當前座標"><span class="reset-icon">↺</span> 重置</button>
+    </div>
+
+        <div class="filter-row inline location-filter-row">
+          <span class="filter-title inline">位置區域</span>
+          <div class="filter-options">
+            <select id="citySelect" name="縣市" title="請選擇縣市" required>
+              <option value="">請選擇縣市</option>
+            </select>
+            <select id="districtSelect" name="鄉鎮市區" title="請選擇鄉鎮市區" required disabled>
+              <option value="" disabled>請選擇鄉鎮市區</option>
+            </select>
+          </div>
+        </div>
+
+        </fieldset>
+
+        <fieldset class="form-card basic-property-card">
+          <legend class="form-card-heading"><span class="form-step-number">2</span> 房屋基本資料</legend>
+          <p class="form-card-description">請填寫房屋型態、空間格局與樓層。</p>
+        <div class="filter-row">
+            <span class="filter-title">建築類型</span>
+            <div class="filter-options">
+              <label><input type="radio" name="建築類型" value="公寓" checked><span> 公寓</span></label>
+              <label><input type="radio" name="建築類型" value="透天"><span> 透天</span></label>
+              <label><input type="radio" name="建築類型" value="電梯大樓"><span> 電梯大樓</span></label>
+            </div>
+          </div>
+        <div class="filter-row">
+            <span class="filter-title">物件類型</span>
+            <div class="filter-options">
+              <label><input type="radio" name="物件類型" value="整層住家" checked><span> 整層住家</span></label>
+              <label><input type="radio" name="物件類型" value="獨立套房"><span> 獨立套房</span></label>
+              <label><input type="radio" name="物件類型" value="分租套房"><span> 分租套房</span></label>
+              <label><input type="radio" name="物件類型" value="雅房"><span> 雅房</span></label>
+            </div>
+        </div>
+        <div class="filter-inline-group">
+          <div class="filter-row inline">
+            <label class="filter-title inline" for="坪數">坪數</label>
+            <div class="filter-options">
+              <label><input type="number" id="坪數" name="坪數" placeholder="大於 2" value="2" step="0.1" min="2.1" max="300" required> 坪</label>
+            </div>
+          </div>
+          <div class="filter-row inline">
+            <label class="filter-title inline" for="房數">房數</label>
+            <div class="filter-options">
+              <input type="number" id="房數" name="房數" value="0" min="0"> 房
+            </div>
+          </div>
+          <div class="filter-row inline">
+            <label class="filter-title inline" for="客廳數">客廳數</label>
+            <div class="filter-options">
+              <input type="number" id="客廳數" name="客廳數" value="0" min="0"> 廳
+            </div>
+          </div>
+          <div class="filter-row inline">
+            <label class="filter-title inline" for="衛浴數">衛浴數</label>
+            <div class="filter-options">
+              <input type="number" id="衛浴數" name="衛浴數" value="0" min="0"> 衛
+            </div>
+          </div>
+          <div class="filter-row inline">
+            <label class="filter-title inline" for="所在樓層">所在樓層</label>
+            <div class="filter-options">
+              <input type="number" id="所在樓層" name="所在樓層" value="1" min="1" required> 樓
+            </div>
+          </div>
+          <div class="filter-row inline">
+            <label class="filter-title inline" for="建物樓高">建物樓高</label>
+            <div class="filter-options">
+              <input type="number" id="建物樓高" name="建物樓高" value="1" min="1" required> 樓
+            </div>
+          </div>
+          <div class="filter-row inline">
+            <label class="filter-title inline" for="陽台數">陽台數</label>
+            <div class="filter-options">
+              <input type="number" id="陽台數" name="陽台數" value="0" min="0"> 個
+            </div>
+          </div>
+        </div>
+
+        </fieldset>
+
+        <fieldset class="form-card">
+          <legend class="form-card-heading"><span class="form-step-number">3</span> 租賃與刊登條件</legend>
+          <p class="form-card-description">補充刊登者、權屬、押金及另計費用；未知項目可以保留不選。</p>
+          <div class="form-control-grid">
+            <div class="filter-row inline">
+              <label class="filter-title inline" for="刊登者類型">刊登身分</label>
+              <div class="filter-options">
+                <select id="刊登者類型" name="刊登者類型">
+                  <option value="" selected>未知</option>
+                  <option value="屋主">屋主</option>
+                  <option value="代理人">代理人</option>
+                  <option value="房仲">房仲</option>
+                </select>
+              </div>
+            </div>
+            <div class="filter-row inline">
+              <label class="filter-title inline" for="有產權登記">產權登記</label>
+              <div class="filter-options">
+                <select id="有產權登記" name="有產權登記">
+                  <option value="" selected>未知</option>
+                  <option value="1">有登記</option>
+                  <option value="0">無登記</option>
+                </select>
+              </div>
+            </div>
+            <div class="filter-row inline">
+              <label class="filter-title inline" for="押金月數">押金月數</label>
+              <div class="filter-options">
+                <input type="number" id="押金月數" name="押金月數" value="2" min="0"> 月
+              </div>
+            </div>
+          </div>
+
+        <div class="filter-row">
+          <span class="filter-title">另計費用</span>
+          <div class="ternary-options" aria-label="額外費用" aria-describedby="form-unknown-help">
+            <label>水費另計<select class="ternary-select" name="extra_fees" data-feature="水費"><option value="" selected>未知</option><option value="1">是</option><option value="0">否</option></select></label>
+            <label>電費另計<select class="ternary-select" name="extra_fees" data-feature="電費"><option value="" selected>未知</option><option value="1">是</option><option value="0">否</option></select></label>
+            <label>瓦斯另計<select class="ternary-select" name="extra_fees" data-feature="瓦斯"><option value="" selected>未知</option><option value="1">是</option><option value="0">否</option></select></label>
+            <label>網路另計<select class="ternary-select" name="extra_fees" data-feature="網路"><option value="" selected>未知</option><option value="1">是</option><option value="0">否</option></select></label>
+            <label>第四台另計<select class="ternary-select" name="extra_fees" data-feature="第四台"><option value="" selected>未知</option><option value="1">是</option><option value="0">否</option></select></label>
+            <label>另收管理費<select class="ternary-select" id="need_management" name="need_management"><option value="" selected>未知</option><option value="1">是</option><option value="0">否</option></select></label>
+            <span id="mgmt-fee-input-container" class="conditional-field" hidden>
+              <input class="conditional-fee-input" type="number" id="月管理費" name="月管理費" min="0" placeholder="金額" aria-label="每月管理費金額" disabled> 元
+            </span>
+            <label>另收停車費<select class="ternary-select" id="need_parking" name="need_parking"><option value="" selected>未知</option><option value="1">是</option><option value="0">否</option></select></label>
+          </div>
+        </div>
+
+        </fieldset>
+
+        <fieldset class="form-card">
+          <legend class="form-card-heading"><span class="form-step-number">4</span> 居住規範與設備</legend>
+          <p class="form-card-description">依房源實際條件補充規範、家具與家電；未知選項會以缺失值交由模型處理。</p>
+        <div class="filter-row">
+          <span class="filter-title">居住規範</span>
+          <div class="ternary-options" aria-label="居住規範">
+            <label>有身份限制<select class="ternary-select" id="有身份限制" name="有身份限制"><option value="" selected>未知</option><option value="1">有</option><option value="0">不限</option></select></label>
+            <label>有性別限制<select class="ternary-select" id="gender_limit_cb" name="has_gender_limit"><option value="" selected>未知</option><option value="1">有</option><option value="0">不限</option></select></label>
+            <span id="gender-limit-container" class="conditional-field" hidden>
+              <select id="gender_limit" class="conditional-gender-select" aria-label="性別限制內容" disabled>
+                <option value="" selected disabled>請選擇</option>
+                <option value="限男">限男</option>
+                <option value="限女">限女</option>
+              </select>
+            </span>
+            <label>可開伙<select class="ternary-select" id="可炊" name="可炊"><option value="" selected>未知</option><option value="1">可以</option><option value="0">不可以</option></select></label>
+            <label>可養寵物<select class="ternary-select" id="可寵" name="可寵"><option value="" selected>未知</option><option value="1">可以</option><option value="0">不可以</option></select></label>
+          </div>
+        </div>
+
+        <div class="filter-row">
+          <span class="filter-title">提供家具</span>
+          <div class="ternary-options" aria-label="提供家具">
+            <h3 class="option-group-label">基本家具</h3>
+            <label>床<select class="ternary-select" name="furniture" data-feature="床"><option value="" selected>未知</option><option value="1">有</option><option value="0">無</option></select></label>
+            <label>桌子<select class="ternary-select" name="furniture" data-feature="桌子"><option value="" selected>未知</option><option value="1">有</option><option value="0">無</option></select></label>
+            <label>椅子<select class="ternary-select" name="furniture" data-feature="椅子"><option value="" selected>未知</option><option value="1">有</option><option value="0">無</option></select></label>
+            <label>電視<select class="ternary-select" name="furniture" data-feature="電視"><option value="" selected>未知</option><option value="1">有</option><option value="0">無</option></select></label>
+            <label>熱水器<select class="ternary-select" name="furniture" data-feature="熱水器"><option value="" selected>未知</option><option value="1">有</option><option value="0">無</option></select></label>
+            <label>冷氣<select class="ternary-select" name="furniture" data-feature="冷氣"><option value="" selected>未知</option><option value="1">有</option><option value="0">無</option></select></label>
+            <label>沙發<select class="ternary-select" name="furniture" data-feature="沙發"><option value="" selected>未知</option><option value="1">有</option><option value="0">無</option></select></label>
+            <h3 class="option-group-label">家電設備</h3>
+            <label>洗衣機<select class="ternary-select" name="furniture" data-feature="洗衣機"><option value="" selected>未知</option><option value="1">有</option><option value="0">無</option></select></label>
+            <label>衣櫃<select class="ternary-select" name="furniture" data-feature="衣櫃"><option value="" selected>未知</option><option value="1">有</option><option value="0">無</option></select></label>
+            <label>冰箱<select class="ternary-select" name="furniture" data-feature="冰箱"><option value="" selected>未知</option><option value="1">有</option><option value="0">無</option></select></label>
+            <h3 class="option-group-label">生活服務</h3>
+            <label>網路<select class="ternary-select" name="furniture" data-feature="網路"><option value="" selected>未知</option><option value="1">有</option><option value="0">無</option></select></label>
+            <label>第四台<select class="ternary-select" name="furniture" data-feature="第四台"><option value="" selected>未知</option><option value="1">有</option><option value="0">無</option></select></label>
+            <label>天然瓦斯<select class="ternary-select" name="furniture" data-feature="天然瓦斯"><option value="" selected>未知</option><option value="1">有</option><option value="0">無</option></select></label>
+          </div>
+        </div>
+        </fieldset>
+
+        <div class="form-actions">
+          <p class="form-actions-note">完成後送出預測；未知欄位可維持原狀。</p>
+          <div class="form-action-buttons">
+            <button id="resetFormBtn" type="button" title="重置表單"><span>↺</span> 全部清除</button>
+            <button id="Predict-button" type="button">預測租金</button>
+          </div>
+        </div>
+      </section>
+    </form>
+
+    <canvas id="bgCanvas"></canvas>
+    <div class="result-scene" aria-label="預測結果裝飾場景">
+      <div class="side-scene side-scene-left" aria-hidden="true">
+        <!-- Right half of the cartoon city artwork, placed on the screen's left. -->
+        <img class="side-building-image city-half-right" src="image/cartoon-city-colorful.png" alt="" loading="lazy" decoding="async">
+      </div>
+      <div class="side-scene side-scene-right" aria-hidden="true">
+        <!-- Left half of the cartoon city artwork, placed on the screen's right. -->
+        <img class="side-building-image city-half-left" src="image/cartoon-city-colorful.png" alt="" loading="lazy" decoding="async">
+      </div>
+      <div class="character-spot plant-spot">
+        <button id="plant-interaction" class="character-button" type="button" aria-label="點擊三次讓盆栽開花">
+          <img src="image/plant1.png" class="decorated" id="plant" alt="盆栽">
+        </button>
+        <span id="plant-bloom" class="plant-bloom" aria-hidden="true">🌼</span>
+      </div>
+      <div class="character-spot cat-spot">
+        <button id="cat-interaction" class="character-button" type="button" aria-label="撫摸小貓">
+          <img src="image/cat.png" id="cat" class="decorated" alt="小貓">
+        </button>
+        <span id="cat-petting-hand" class="cat-petting-hand" aria-hidden="true">🫳</span>
+      </div>
+    </div>
+    <div id="moving-truck" class="moving-truck" aria-hidden="true">
+      <span class="moving-truck-icon">🚚</span>
+    </div>
+    
+    <section class="result" aria-live="polite">
+      <div class="tab-header" role="tablist" aria-label="房租預測資訊">
+        <button id="result-tab-button" type="button" class="tab-btn active" role="tab" aria-selected="true" aria-controls="result-tab" data-tab-target="result-tab">📋 預測結果</button>
+        <button id="street-tab-button" type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="street-tab" data-tab-target="street-tab" tabindex="-1">📍 實境導覽</button>
+        <button id="life-tab-button" type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="life-tab" data-tab-target="life-tab" tabindex="-1">🏪 生活機能</button>
+      </div>
+      <div class="tab-container">
+        <div id="result-tab" class="tab-content active" role="tabpanel" aria-labelledby="result-tab-button">
+          <div id="prediction-status" class="prediction-status" role="status" aria-live="polite" hidden>
+            <div class="prediction-status-icon" aria-hidden="true">ℹ</div>
+            <div class="prediction-status-copy">
+              <strong id="prediction-status-title">預測服務訊息</strong>
+              <span id="prediction-status-message"></span>
+            </div>
+            <div class="prediction-status-actions">
+              <button id="retry-prediction-btn" type="button" hidden>重新預測</button>
+              <button id="market-fallback-btn" type="button" hidden>改用市場資料估算</button>
+            </div>
+          </div>
+          <div class="house-card">
+            <div class="house-image-frame">
+              <img id="houseImage" src="image/fallback.png" alt="房屋示意圖">
+              <a id="houseImageCredit" class="house-image-credit" href="https://www.pexels.com" target="_blank" rel="noopener noreferrer" hidden>Photos provided by Pexels</a>
+            </div>
+            <div class="house-info">
+              <h2 id="location">請輸入地址開始預測</h2>
+              <div class="Near-Station">
+                🚇 距離最近的捷運站/火車站：
+                <strong id="target-station-name">尚未選取地址</strong>
+              </div>
+              <div class="result-detail-section">
+                <h3 class="result-section-title">物件基本條件</h3>
+                <div id="detail" class="info-badges">
+                  <span class="placeholder">待預測的物件資訊...</span>
+                </div>
+              </div>
+              <div class="result-detail-section">
+                <h3 class="result-section-title">租屋條件與設備</h3>
+                <div id="extra" class="tag-groups">
+                  <span class="placeholder">待預測的細節資訊...</span>
+                </div>
+              </div>
+              <div class="price-section" aria-labelledby="price-heading">
+                <div class="price-heading">
+                  <span id="price-heading" class="price-label">模型預測月租</span>
+                  <span class="price-caption">依目前輸入條件預估</span>
+                </div>
+                <div id="price" class="price-display" aria-live="polite" aria-atomic="true">
+                  <span class="placeholder">-- 元</span>
+                </div>
+              </div>
+              <div id="price-interval" class="tag-groups"></div>
+              <aside class="strategy-demo-card" aria-labelledby="strategy-demo-title">
+                <div class="strategy-demo-icon" aria-hidden="true">🎯</div>
+                <div>
+                  <span>NEW · QUICK SIMULATION</span>
+                  <h3 id="strategy-demo-title">出租策略與風險模擬</h3>
+                  <p id="strategy-demo-note">完成預測且租金區間符合條件後，可使用同一筆物件執行策略模擬。</p>
+                </div>
+                <a id="strategy-demo-link" role="link" aria-disabled="true" aria-describedby="strategy-demo-note" tabindex="-1" target="rentpredict-strategy">請先完成預測</a>
+              </aside>
+            </div>
+            <div class="fav-checkbox-container">
+              <input type="checkbox" id="fav-trigger" class="fav-checkbox" aria-label="加入或取消收藏">
+              <label for="fav-trigger" class="heart-label">
+                <span class="heart-icon" title="點擊加入收藏">❤</span>
+              </label>
+            </div>
+          </div>
+        </div>
+        <div id="street-tab" class="tab-content" role="tabpanel" aria-labelledby="street-tab-button" hidden>
+          <div class="street-nav-card">
+            <h3>🔔 即將離開本站前往 Google Maps</h3>
+            <p>我們將根據搜尋到的座標點，為您開啟該地點的實境街景。</p>
+            <button id="google-btn">🌐 開啟 Google 實境導覽</button>
+          </div>
+        </div>
+        <div id="life-tab" class="tab-content" role="tabpanel" aria-labelledby="life-tab-button" hidden>
+        <div class="life-analysis-card">
+          <div class="life-analysis-content">
+            <h3> 周邊機能概況 (300m)</h3>
+            <p id="analysis-hint">根據地圖座標自動分析周邊設施</p>
+            <div id="life-badges" class="info-badge">
+              <span class="badge transport">🚌 大眾運輸: <b id="count-transport">--</b></span>
+              <span class="badge shop">🏪 超商: <b id="count-shop">--</b></span>
+              <span class="badge food">🍴 餐廳: <b id="count-food">--</b></span>
+              <span class="badge drink">🧋 飲料: <b id="count-drink">--</b></span>
+              <span class="badge medical">🏥 醫院診所: <b id="count-medical">--</b></span>
+              <span class="badge finance">💰 ATM: <b id="count-finance">--</b></span>
+              <span class="badge leisure">🌳 公園: <b id="count-leisure">--</b></span>
+            </div>
+            <button id="lifeanalysis-btn">開始分析</button>
+          </div>
+          <div id="life-map-panel" class="life-map-panel">
+            <div id="life-map-loading" class="life-map-loading" hidden>
+              <div class="life-query-copy">
+                <p id="life-query-status" role="status">準備查詢周邊設施</p>
+                <progress id="life-query-progress" max="100" value="0" aria-labelledby="life-query-status"></progress>
+              </div>
+            </div>
+            <div id="mini-map" aria-label="周邊生活機能地圖"></div>
+          </div>
+        </div>
+      </div>
+      </div>
+    </section>
+    <div id="toast-container"></div>
+    <div id="welcome-overlay" class="welcome-overlay">
+      <button class="welcome-close-x" id="close-welcome-x">&times;</button>
+      <div class="welcome-content">
+        <h1>歡迎使用房租預測網頁</h1>
+        <p>以下是一個簡單的導覽，將帶您快速了解如何操作地圖與查看預測結果。<br><br>準備好開始了嗎？</p>
+        <button id="start-guide-btn" class="start-btn">開始教學</button>
+      </div>
+  </div>
+    <script src="js/prediction/project.js"></script>
+    <script src="js/common/storage.js"></script>
+    <script src="js/prediction/form-controller.js"></script>
+    <script src="js/prediction/overpass-service.js?v=20261112-life3"></script>
+    <script src="js/common/map-services.js"></script>
+    <script src="js/prediction/location-service.js?v=20261112-life3"></script>
+    <script src="js/common/tabs-controller.js"></script>
+    <script src="js/prediction/prediction-ui.js"></script>
+    <script src="js/prediction/prediction-service.js"></script>
+    <script src="js/prediction/history.js"></script>
+    <script src="js/prediction/favorites.js"></script>
+    <script src="js/prediction/rent-distribution.js"></script>
+    <script src="js/prediction/map.js"></script>
+    <script src="js/prediction/lifeanalysis.js?v=20261112-life3"></script>
+    <script src="js/common/ui-effects.js"></script>
+    <script src="js/common/scene-interactions.js"></script>
+    <script src="js/common/app-init.js?v=20261112-life"></script>
+    <script src="js/common/drivers.js"></script>
+
+  </body>
+</html>
